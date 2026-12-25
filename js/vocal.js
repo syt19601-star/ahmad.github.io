@@ -1,51 +1,83 @@
 (function(){
 const BASE="https://ahmad1058483-ahmad-vocal.hf.space";
 
-async function callHF(endpoint,file,isVideo){
-  const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("انتهت المهلة (120 ثانية). جرّب ملفاً أقصر.")),120000));
-  const run=async()=>{
-    const fd=new FormData();fd.append("files",file);
-    const up=await fetch(BASE+"/gradio_api/upload",{method:"POST",body:fd});
-    if(!up.ok)throw new Error("فشل رفع الملف للمساحة");
-    const serverPath=(await up.json())[0];
-    const fileObj={path:serverPath,orig_name:file.name,meta:{_type:"gradio.FileData"}};
-    const payloads = isVideo
-      ? [[fileObj], [{video:fileObj}]]
-      : [[fileObj]];
-    let lastErr="";
-    for(const dataArr of payloads){
-      const payload=JSON.stringify({data:dataArr});
-      const call=await fetch(BASE+"/gradio_api/call/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:payload});
-      if(!call.ok){lastErr="المساحة مشغولة أو متوقفة";continue;}
-      const {event_id}=await call.json();
-      const stream=await fetch(BASE+"/gradio_api/call/"+endpoint+"/"+event_id);
-      const txt=await stream.text();
-      let ev="",result=null,errMsg="";
-      for(const line of txt.split("\n")){
-        if(line.startsWith("event:")) ev=line.slice(6).trim();
-        else if(line.startsWith("data:")){
-          const raw=line.slice(5).trim();
-          try{
-            const j=JSON.parse(raw);
-            if(ev==="error"||(typeof j==="string"&&j.toLowerCase().includes("error"))){errMsg=typeof j==="string"?j:raw;}
-            else if(Array.isArray(j)&&j.length>0){result=j;}
-          }catch(e){}
+
+async function callHF(endpoint, file, isVideo) {
+  const BASE_URL = "https://ahmad1058483-ahmad-vocal.hf.space";
+  const TIMEOUT_MS = isVideo ? 300000 : 180000; // 5 دقائق للفيديو، 3 للأغنية
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    // 1) رفع الملف
+    const fd = new FormData();
+    fd.append("files", file);
+    const up = await fetch(BASE_URL + "/gradio_api/upload", {
+      method: "POST", body: fd, signal: controller.signal
+    });
+    if (!up.ok) throw new Error("فشل رفع الملف");
+    const serverPath = (await up.json())[0];
+
+    const fileObj = { path: serverPath, orig_name: file.name, meta: { _type: "gradio.FileData" } };
+    const payload = JSON.stringify({ data: isVideo ? [fileObj] : [fileObj] });
+
+    // 2) بدء المعالجة
+    const call = await fetch(BASE_URL + "/gradio_api/call/" + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      signal: controller.signal
+    });
+    if (!call.ok) throw new Error("المساحة مشغولة أو متوقفة");
+    const { event_id } = await call.json();
+
+    // 3) استقبال النتيجة عبر EventSource
+    return await new Promise((resolve, reject) => {
+      const es = new EventSource(BASE_URL + "/gradio_api/call/" + endpoint + "/" + event_id);
+      let lastData = null;
+
+      es.addEventListener("data", (e) => {
+        try {
+          const j = JSON.parse(e.data);
+          if (Array.isArray(j) && j.length > 0) lastData = j;
+        } catch (err) {}
+      });
+
+      es.addEventListener("error", () => {
+        es.close();
+        if (lastData) {
+          const first = lastData[0];
+          const url = first.url || (first.path ? BASE_URL + "/gradio_api/file=" + first.path : null)
+                   || (first.video?.url) || (first.video?.path ? BASE_URL + "/gradio_api/file=" + first.video.path : null);
+          if (url) resolve(url);
+          else reject(new Error("الملف الناتج غير معروف"));
+        } else {
+          reject(new Error("حدث خطأ أثناء المعالجة (تأكد أن المساحة Running)"));
         }
-      }
-      if(result){
-        const first=result[0];
-        if(typeof first==="string")return BASE+"/gradio_api/file="+first;
-        if(first?.url)return first.url;
-        if(first?.path)return BASE+"/gradio_api/file="+first.path;
-        if(first?.video?.url)return first.video.url;
-        if(first?.video?.path)return BASE+"/gradio_api/file="+first.video.path;
-      }
-      lastErr=errMsg||"لم يصل الملف الناتج";
-    }
-    throw new Error(lastErr);
-  };
-  return Promise.race([run(),timeout]);
+      });
+
+      es.addEventListener("close", () => {
+        es.close();
+        if (lastData) {
+          const first = lastData[0];
+          const url = first.url || (first.path ? BASE_URL + "/gradio_api/file=" + first.path : null)
+                   || (first.video?.url) || (first.video?.path ? BASE_URL + "/gradio_api/file=" + first.video.path : null);
+          if (url) resolve(url);
+          else reject(new Error("الملف الناتج غير معروف"));
+        } else {
+          reject(new Error("انتهى البث بدون نتيجة"));
+        }
+      });
+    });
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("انتهت المهلة (" + Math.round(TIMEOUT_MS/1000) + " ثانية). جرّب فيديو أقصر أو تحقق من حالة المساحة.");
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
 }
+
 function build(){
   const a=document.getElementById("sec-vocal");
   if(a&&a.dataset.b!=="1"){
