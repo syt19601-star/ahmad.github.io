@@ -1,20 +1,6 @@
-/* ===== الألعاب البسيطة + الاسم المستعار ===== */
+/* ===== الألعاب البسيطة ===== */
 
-// 1) الاسم المستعار
-window.getNick = function () {
-  if (!window.currentUser) return "زائر";
-  return localStorage.getItem("ahmad_nick_" + window.currentUser.uid) || "عضو";
-};
-
-window.saveNick = function () {
-  const v = document.getElementById("nick-in").value.trim();
-  if (!v) return alert("اكتب اسماً أولاً!");
-  if (!window.currentUser) return alert("سجّل دخول أولاً!");
-  localStorage.setItem("ahmad_nick_" + window.currentUser.uid, v);
-  alert("✅ تم حفظ اسمك المستعار: " + v);
-};
-
-// 2) صراحة وتحدي
+// 1) صراحة وتحدي
 const truths = [
   "شو أكثر شي تخاف منه؟",
   "شو أكبر كذبة قلتها؟",
@@ -36,7 +22,7 @@ window.getChallenge = function (type) {
   document.getElementById("td-text").innerText = txt;
 };
 
-// 3) قرعة الأصحاب
+// 2) قرعة الأصحاب
 window.spinWheel = function () {
   const list = document.getElementById("wheel-names").value.split("\n").map(x => x.trim()).filter(Boolean);
   if (list.length === 0) return alert("اكتب أسماء أولاً!");
@@ -45,7 +31,7 @@ window.spinWheel = function () {
   document.getElementById("winner-name").innerText = winner;
 };
 
-// 4) X-O
+// 3) X-O
 let xoTurn = "X";
 let xoBoard = Array(9).fill("");
 let xoScoreX = 0, xoScoreO = 0;
@@ -53,10 +39,18 @@ let xoScoreX = 0, xoScoreO = 0;
 window.renderXO = function () {
   const b = document.getElementById("xo-board");
   if (!b) return;
-  b.innerHTML = xoBoard.map((v, i) => `<div class="xo-cell" onclick="playXO(${i})">${v}</div>`).join('');
-  document.getElementById("xo-turn").innerText = xoTurn;
-  document.getElementById("sc-x").innerText = xoScoreX;
-  document.getElementById("sc-o").innerText = xoScoreO;
+  b.innerHTML = xoBoard.map((v, i) => `
+    <div class="xo-cell" onclick="playXO(${i})"
+      style="aspect-ratio:1; min-height:75px; background:#070a12; border:2px solid #1f2937; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; font-weight:800; color:#f9fafb; cursor:pointer; user-select:none;">
+      ${v || "&nbsp;"}
+    </div>
+  `).join('');
+  const t = document.getElementById("xo-turn");
+  const sx = document.getElementById("sc-x");
+  const so = document.getElementById("sc-o");
+  if (t) t.innerText = xoTurn;
+  if (sx) sx.innerText = xoScoreX;
+  if (so) so.innerText = xoScoreO;
 };
 
 window.playXO = function (i) {
@@ -64,14 +58,15 @@ window.playXO = function (i) {
   xoBoard[i] = xoTurn;
   const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   const win = wins.find(w => w.every(k => xoBoard[k] === xoTurn));
+  const status = document.getElementById("xo-status");
   if (win) {
-    document.getElementById("xo-status").innerText = `🎉 فاز اللاعب ${xoTurn}!`;
+    if (status) status.innerText = `🎉 فاز اللاعب ${xoTurn}!`;
     if (xoTurn === "X") xoScoreX++; else xoScoreO++;
     renderXO();
     return;
   }
   if (!xoBoard.includes("")) {
-    document.getElementById("xo-status").innerText = "🤝 تعادل!";
+    if (status) status.innerText = "🤝 تعادل!";
     return;
   }
   xoTurn = xoTurn === "X" ? "O" : "X";
@@ -81,22 +76,25 @@ window.playXO = function (i) {
 window.resetXO = function () {
   xoBoard = Array(9).fill("");
   xoTurn = "X";
-  document.getElementById("xo-status").innerText = "";
+  const status = document.getElementById("xo-status");
+  if (status) status.innerText = "";
   renderXO();
 };
 
-console.log("✅ games.js جاهز");
+// استدعاء renderXO عند فتح تبويب X-O أو تحميل الصفحة
+window.showGame = function (id, btn) {
+  document.querySelectorAll("#sec-games .tool-box").forEach(b => b.style.display = "none");
+  const box = document.getElementById(id);
+  if (box) box.style.display = "block";
+  document.querySelectorAll("#sec-games .tabs .tab").forEach(t => t.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (id === "g-xo") renderXO();
+};
 
-// رسم البورد تلقائياً عند فتح تبويب X-O
-document.addEventListener("click", function(e) {
-  if (e.target && e.target.textContent && e.target.textContent.includes("X-O")) {
-    setTimeout(() => { if (typeof window.renderXO === "function") window.renderXO(); }, 50);
-  }
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    if (document.getElementById("xo-board")) renderXO();
+  }, 500);
 });
-window.addEventListener("load", function() {
-  setTimeout(function() {
-    if (document.getElementById("xo-board") && typeof window.renderXO === "function") {
-      window.renderXO();
-    }
-  }, 300);
-});
+
+console.log("✅ games.js جاهز");
