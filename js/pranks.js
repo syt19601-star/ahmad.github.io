@@ -12,6 +12,8 @@ function build(){
   d.innerHTML=`<h3 style="margin-bottom:10px">🎭 صانع المقالب</h3>
     <select id="pr-type">${T.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select>
     <input id="pr-name" placeholder="اسم صديقك">
+    <input id="pr-q" placeholder="السؤال (للزر الهارب) مثال: رح تعزمني؟">
+    <select id="pr-esc" style="margin-bottom:10px"><option value="no">🚫 زر "لا" يهرب</option><option value="yes">✅ زر "نعم" يهرب</option></select>
     <input id="pr-msg" placeholder="رسالتك بعد المقلب">
     <button class="btn btn-red" onclick="makePrank()">إنشاء رابط المقلب</button>
     <div id="pr-res" style="display:none;margin-top:12px;padding:12px;background:#070a12;border:1px dashed #1f2937;border-radius:14px;text-align:center">
@@ -23,9 +25,11 @@ function build(){
 window.makePrank=function(){
   const t=document.getElementById("pr-type").value;
   const n=document.getElementById("pr-name").value.trim()||"صديقي";
+  const q=document.getElementById("pr-q").value.trim()||"هل تعطيني 10$؟";
+  const esc=document.getElementById("pr-esc").value;
   const m=document.getElementById("pr-msg").value.trim()||"تعيش وتاكل غيرها 😂";
   const base=location.origin+location.pathname.replace(/index\.html$/,"");
-  document.getElementById("pr-link").innerText=`${base}?prank=${t}&name=${encodeURIComponent(n)}&msg=${encodeURIComponent(m)}`;
+  document.getElementById("pr-link").innerText=`${base}?prank=${t}&name=${encodeURIComponent(n)}&q=${encodeURIComponent(q)}&esc=${esc}&msg=${encodeURIComponent(m)}`;
   document.getElementById("pr-res").style.display="block";
 };
 window.copyPrank=function(){
@@ -39,12 +43,12 @@ function reveal(ov,name,msg){
     <p style="font-size:1.1rem;line-height:1.7;margin-bottom:20px">${msg}</p>
     <button onclick="location.href=location.pathname" style="padding:12px 28px;background:#3b82f6;color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer">ادخل موقع أحمد ⚡</button>`;
 }
-function runPrank(t,name,msg){
+function runPrank(t,name,msg,q,esc){
   const ov=document.createElement("div");
   ov.style.cssText="position:fixed;inset:0;background:#000;z-index:99999;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:system-ui,sans-serif;overflow:hidden;direction:rtl;";
   document.body.appendChild(ov);
   document.body.style.overflow="hidden";
-  ({hack:prankHack,run:prankRun,flip:prankFlip,bat:prankBat,crack:prankCrack,virus:prankVirus})[t](ov,name,msg);
+  if(t==="run")prankRun(ov,name,msg,q,esc);else({hack:prankHack,flip:prankFlip,bat:prankBat,crack:prankCrack,virus:prankVirus})[t](ov,name,msg);
 }
 function prankHack(ov,name,msg){
   let code="";
@@ -54,16 +58,17 @@ function prankHack(ov,name,msg){
     <p style="color:#0f0;font-size:0.85rem;margin-top:5px">${name} يتحكم بجهازك!</p>`;
   setTimeout(()=>reveal(ov,name,msg),3500);
 }
-function prankRun(ov,name,msg){
-  ov.innerHTML=`<h1 style="font-size:1.4rem;margin-bottom:30px">${name} يسألك: هل تعطيني 10$؟</h1>
+function prankRun(ov,name,msg,q,esc){
+  const question=q||"هل تعطيني 10$؟",escapeYes=esc==="yes";
+  ov.innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:30px;padding:0 10px;max-width:340px">${name} يسألك: ${question}</h1>
     <div style="display:flex;gap:20px;justify-content:center;width:100%;height:200px;position:relative">
       <button id="pr-yes" style="padding:15px 30px;background:#10b981;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">نعم أكيد!</button>
       <button id="pr-no" style="padding:15px 30px;background:#ef4444;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">لا</button>
     </div>`;
-  const no=document.getElementById("pr-no");let mv=0;
-  const dod=(e)=>{e.preventDefault();no.style.position="fixed";no.style.left=Math.random()*(window.innerWidth-100)+"px";no.style.top=(Math.random()*400+150)+"px";if(++mv>5)reveal(ov,name,msg);};
-  no.onmouseover=dod;no.onclick=dod;no.ontouchstart=dod;
-  document.getElementById("pr-yes").onclick=()=>reveal(ov,name,msg);
+  const escapeBtn=document.getElementById(escapeYes?"pr-yes":"pr-no"),normalBtn=document.getElementById(escapeYes?"pr-no":"pr-yes");let mv=0;
+  const dod=(e)=>{e.preventDefault();escapeBtn.style.position="fixed";escapeBtn.style.left=Math.random()*(window.innerWidth-100)+"px";escapeBtn.style.top=(Math.random()*400+150)+"px";if(++mv>5)reveal(ov,name,msg);};
+  escapeBtn.onmouseover=dod;escapeBtn.onclick=dod;escapeBtn.ontouchstart=dod;
+  normalBtn.onclick=()=>reveal(ov,name,msg);
 }
 function prankFlip(ov,name,msg){
   document.body.style.transform="rotate(180deg)";document.body.style.transition="transform 0.5s";
@@ -90,7 +95,7 @@ window.addEventListener("load",()=>{
   setTimeout(()=>{
     build();
     const p=new URLSearchParams(location.search),t=p.get("prank");
-    if(t){const n=p.get("name")||"صديقي",m=p.get("msg")||"تعجبك؟ 😂";setTimeout(()=>runPrank(t,n,m),200);}
+    if(t){const n=p.get("name")||"صديقي",m=p.get("msg")||"تعجبك؟ 😂",q=p.get("q")||"هل تعطيني 10$؟",esc=p.get("esc")||"no";setTimeout(()=>runPrank(t,n,m,q,esc),200);}
   },1200);
 });
 })();
