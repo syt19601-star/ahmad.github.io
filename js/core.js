@@ -37,7 +37,11 @@ window.toggleTheme = function () {
 if (localStorage.getItem("ahmad_theme") === "light") document.body.classList.add("light-mode");
 
 window.toggleAuth = function () {
-  alert("Firebase سيُضاف في المرحلة القادمة!");
+  if (window.currentUser) {
+    if (confirm("هل تريد الخروج؟")) window.logoutGoogle();
+  } else {
+    window.loginGoogle();
+  }
 };
 
 console.log("✅ core.js جاهز");
