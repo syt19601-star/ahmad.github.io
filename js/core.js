@@ -1,4 +1,5 @@
-// التنقل والأساسيات فقط
+// ===== التنقل والأساسيات =====
+
 window.goHome = function () {
   document.querySelectorAll(".sec-view").forEach(v => v.style.display = "none");
   document.getElementById("home-view").style.display = "block";
@@ -34,8 +35,8 @@ window.toggleTheme = function () {
   localStorage.setItem("ahmad_theme", isLight ? "light" : "dark");
   document.getElementById("theme-btn").innerText = isLight ? "🌙" : "☀️";
 };
-if (localStorage.getItem("ahmad_theme") === "light") document.body.classList.add("light-mode");
 
+// ربط toggleAuth بـ Firebase
 window.toggleAuth = function () {
   if (window.currentUser) {
     if (confirm("هل تريد الخروج؟")) window.logoutGoogle();
@@ -44,17 +45,7 @@ window.toggleAuth = function () {
   }
 };
 
-console.log("✅ core.js جاهز");
-
-window.showTool = function (id, btn) {
-  document.querySelectorAll('#sec-tools .tool-box').forEach(b => b.style.display = 'none');
-  const box = document.getElementById(id);
-  if (box) { box.style.display = 'block'; box.classList.add('active'); }
-  document.querySelectorAll('#sec-tools .tabs .tab').forEach(t => t.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-};
-
-// تبديل الأدوات داخل صندوق الأدوات
+// تبديل الأدوات
 window.showTool = function (id, btn) {
   document.querySelectorAll('#sec-tools .tool-box').forEach(b => {
     b.style.display = 'none';
@@ -68,3 +59,5 @@ window.showTool = function (id, btn) {
   document.querySelectorAll('#sec-tools .tabs .tab').forEach(t => t.classList.remove('active'));
   if (btn) btn.classList.add('active');
 };
+
+console.log("✅ core.js جاهز");
