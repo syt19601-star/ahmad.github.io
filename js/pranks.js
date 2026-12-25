@@ -11,7 +11,7 @@ function build(){
   const d=document.createElement("div");d.id="g-prank";d.className="tool-box";d.style.display="none";
   d.innerHTML=`<h3 style="margin-bottom:10px">🎭 صانع المقالب</h3>
     <select id="pr-type">${T.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select>
-    <input id="pr-name" placeholder="اسم صديقك">
+    <input id="pr-name" placeholder="الاسم الذي سيظهر للضحية (اسمك مثلاً)">
     <input id="pr-q" placeholder="السؤال (للزر الهارب) مثال: رح تعزمني؟">
     <select id="pr-esc" style="margin-bottom:10px"><option value="no">🚫 زر "لا" يهرب</option><option value="yes">✅ زر "نعم" يهرب</option></select>
     <input id="pr-msg" placeholder="رسالتك بعد المقلب">
@@ -61,7 +61,7 @@ function prankHack(ov,name,msg){
 }
 function prankRun(ov,name,msg,q,esc){
   const question=q||"هل تعطيني 10$؟",escapeYes=esc==="yes";
-  ov.innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:30px;padding:0 10px;max-width:340px">${name} يسألك: ${question}</h1>
+  ov.innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:30px;padding:0 10px;max-width:340px">🔔 صديقك ${name} يسألك:<br>${question}</h1>
     <div style="display:flex;gap:20px;justify-content:center;width:100%;height:200px;position:relative">
       <button id="pr-yes" style="padding:15px 30px;background:#10b981;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">نعم أكيد!</button>
       <button id="pr-no" style="padding:15px 30px;background:#ef4444;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">لا</button>
