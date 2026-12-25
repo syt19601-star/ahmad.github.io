@@ -143,5 +143,15 @@
 <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tools.js"></script>
+
+<script>
+window.showTool = function(id, btn){
+  document.querySelectorAll('#sec-tools .tool-box').forEach(b => b.style.display='none');
+  const box = document.getElementById(id);
+  if(box) box.style.display='block';
+  document.querySelectorAll('#sec-tools .tabs .tab').forEach(t => t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+};
+</script>
 </body>
 </html>
