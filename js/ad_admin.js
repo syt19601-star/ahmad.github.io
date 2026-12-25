@@ -40,6 +40,7 @@ function showAdPopup(){
   document.body.appendChild(m);
 }
 window.hideSiteAd=function(){};
+window._showAdPopup=showAdPopup;
 function injectAdminBtn(){
   if(!isOwner())return;
   if(document.getElementById("adm-hdr-btn"))return;
@@ -52,7 +53,7 @@ function injectAdminBtn(){
 }
 window.addEventListener("load",()=>{
   addStyles();buildBar();
-  setInterval(showAdPopup,POPUP_MS); // منبثق كل دقيقتين
+  setInterval(function(){ if(window.adPopupTick) window.adPopupTick(); else showAdPopup(); }, 15000); // منبثق كل دقيقتين
   setInterval(injectAdminBtn,1200);
 });
 window.openSiteAdModal=function(){
