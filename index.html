@@ -127,7 +127,36 @@
     </div>
   </div>
 </section>
-<section id="sec-games" class="sec-view"><h2>🕹️ الألعاب</h2><div class="tool-box">قيد الإنشاء...</div></section>
+<section id="sec-games" class="sec-view">
+  <h2>🕹️ ركن الألعاب والمقالب</h2>
+  <div class="tabs" style="display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;">
+    <button class="tab active" onclick="showGame('g-truth',this)">🔥 صراحة وتحدي</button>
+    <button class="tab" onclick="showGame('g-wheel',this)">🎲 قرعة</button>
+    <button class="tab" onclick="showGame('g-xo',this)">❌⭕ X-O</button>
+  </div>
+
+  <div id="g-truth" class="tool-box active">
+    <button class="btn btn-pink" onclick="getChallenge('truth')">🗣️ صراحة</button>
+    <button class="btn btn-orange" onclick="getChallenge('dare')">⚡ تحدي</button>
+    <div id="td-res" style="display:none;margin-top:12px;text-align:center;">
+      <span id="td-type"></span>
+      <h3 id="td-text" style="margin-top:8px;"></h3>
+    </div>
+  </div>
+
+  <div id="g-wheel" class="tool-box" style="display:none;">
+    <textarea id="wheel-names" rows="3" placeholder="اكتب اسم في كل سطر..."></textarea>
+    <button class="btn btn-purple" onclick="spinWheel()">🎲 اسحب القرعة</button>
+    <div id="wheel-res" style="display:none;margin-top:12px;text-align:center;"><h2 id="winner-name" style="color:#34d399;"></h2></div>
+  </div>
+
+  <div id="g-xo" class="tool-box" style="display:none;">
+    <p>الدور: <strong id="xo-turn">X</strong> | X: <strong id="sc-x">0</strong> | O: <strong id="sc-o">0</strong></p>
+    <div id="xo-board" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:250px;margin:12px auto;"></div>
+    <p id="xo-status" style="text-align:center;color:#10b981;font-weight:bold;"></p>
+    <div style="text-align:center;"><button class="btn" onclick="resetXO()">جولة جديدة</button></div>
+  </div>
+</section>
 <section id="sec-ngl" class="sec-view"><h2>📩 صارحني</h2><div class="tool-box">قيد الإنشاء...</div></section>
 <section id="sec-chat" class="sec-view"><h2>💬 الدردشة</h2><div class="tool-box">قيد الإنشاء...</div></section>
 <section id="sec-ship" class="sec-view"><h2>🚢 معركة السفن (1v1)</h2><div class="tool-box" id="sh-room-view">قيد الإنشاء...</div></section>
@@ -139,6 +168,7 @@
 <script type="module" src="js/firebase.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tools.js"></script>
+<script src="js/games.js"></script>
 
 <script>
 window.showTool = function(id, btn){
@@ -173,5 +203,6 @@ window.showTool = function(id, btn){
 <section id="sec-rps" class="sec-view"><h2>قيد الإنشاء</h2><div class="tool-box">قريباً...</div></section>
 <section id="sec-wchain" class="sec-view"><h2>قيد الإنشاء</h2><div class="tool-box">قريباً...</div></section>
 <section id="sec-math" class="sec-view"><h2>قيد الإنشاء</h2><div class="tool-box">قريباً...</div></section>
+<script>window.showGame=function(id,btn){document.querySelectorAll("#sec-games .tool-box").forEach(b=>b.style.display="none");const x=document.getElementById(id);if(x)x.style.display="block";document.querySelectorAll("#sec-games .tabs .tab").forEach(t=>t.classList.remove("active"));if(btn)btn.classList.add("active");};renderXO&&renderXO();</script>
 </body>
 </html>
