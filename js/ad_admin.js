@@ -1,31 +1,45 @@
 (function(){
 const SHAM="dc1f451054550cbf491d474969888b52";
-const SHAM_LINK="https://shamcash.com";
-const AD_MS=5*60*1000, SHOW_MS=12000;
+const POPUP_MS=2*60*1000; // كل دقيقتين
 function isOwner(){return window.currentUser&&window.currentUser.email&&window.currentUser.email.startsWith("syt19601");}
 function addStyles(){
   if(document.getElementById("ad-style"))return;
   const st=document.createElement("style");st.id="ad-style";
   st.innerText=`
-    #site-ad-bar{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:linear-gradient(90deg,#1e3a8a,#701a75);border-top:2px solid #fbbf24;padding:12px 14px;display:none;align-items:center;gap:10px;justify-content:space-between;direction:rtl;box-shadow:0 -6px 20px rgba(0,0,0,.5);animation:adSlide .4s ease;}
-    @keyframes adSlide{from{transform:translateY(100%)}to{transform:translateY(0)}}
-    #site-ad-bar .ad-txt{color:#fff;font-size:0.88rem;font-weight:700;line-height:1.5;flex:1;}
+    body{padding-bottom:72px !important;}
+    #site-ad-bar{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:linear-gradient(90deg,#1e3a8a,#701a75);border-top:2px solid #fbbf24;padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between;direction:rtl;box-shadow:0 -6px 20px rgba(0,0,0,.55);}
+    #site-ad-bar .ad-txt{color:#fff;font-size:0.82rem;font-weight:700;line-height:1.4;flex:1;}
     #site-ad-bar .ad-txt b{color:#fbbf24;}
-    #site-ad-bar button{cursor:pointer;border:none;border-radius:10px;padding:8px 12px;font-weight:700;font-size:0.82rem;}
-    #site-ad-cta{background:#fbbf24;color:#111827;}
-    #site-ad-close{background:transparent;color:#fca5a5;font-size:1rem;padding:4px 8px !important;}
+    #site-ad-cta{background:#fbbf24;color:#111827;cursor:pointer;border:none;border-radius:10px;padding:8px 12px;font-weight:800;font-size:0.8rem;white-space:nowrap;}
+    .ad-pop-anim{animation:adPop .35s ease;}
+    @keyframes adPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
   `;document.head.appendChild(st);
 }
 function buildBar(){
   if(document.getElementById("site-ad-bar"))return;
   const d=document.createElement("div");d.id="site-ad-bar";
-  d.innerHTML=`<div class="ad-txt">🚀 <b>بدك تعمل موقع مثل هاد؟</b> ادفع <b>1$ فقط</b> على شام كاش ونعملك موقع كامل!</div>
-    <button id="site-ad-cta" onclick="openSiteAdModal()">📲 اطلب الآن</button>
-    <button id="site-ad-close" onclick="hideSiteAd()">✖</button>`;
+  d.innerHTML=`<div class="ad-txt">🚀 <b>بدك تعمل موقع مثل هاد؟</b> نعملك موقع كامل بـ <b>1$ فقط</b> على شام كاش!</div>
+    <button id="site-ad-cta" onclick="openSiteAdModal()">📲 اطلب الآن</button>`;
   document.body.appendChild(d);
 }
-window.hideSiteAd=function(){const b=document.getElementById("site-ad-bar");if(b)b.style.display="none";};
-function showAd(){const b=document.getElementById("site-ad-bar");if(!b)return;b.style.display="flex";setTimeout(()=>{if(b)b.style.display="none";},SHOW_MS);}
+function showAdPopup(){
+  if(document.getElementById("ad-popup-modal")||document.getElementById("site-ad-modal"))return;
+  const m=document.createElement("div");m.id="ad-popup-modal";
+  m.className="ad-pop-anim";
+  m.style.cssText="position:fixed;inset:0;background:rgba(5,7,12,.88);z-index:9995;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;";
+  m.innerHTML=`<div style="background:linear-gradient(135deg,#1e1b4b,#312e81);border:2px solid #fbbf24;border-radius:22px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.6);">
+    <div style="font-size:2.8rem;margin-bottom:6px;">⚡</div>
+    <h2 style="color:#fbbf24;margin:0 0 8px;font-size:1.2rem;">عرض خاص من موقع أحمد!</h2>
+    <p style="color:#e0e7ff;font-size:0.92rem;line-height:1.6;margin:0 0 16px;">
+      بدك <b style="color:#fff;">موقع أو متجر إلكتروني</b> مثل هاد؟<br>
+      نعملك <b style="color:#34d399;">موقع كامل + ألعاب وأدوات</b> بـ <b style="color:#fbbf24;">1$ فقط</b> عبر شام كاش! 💳
+    </p>
+    <button class="btn btn-green" style="width:100%;margin-bottom:8px;padding:12px;font-size:0.95rem;" onclick="document.getElementById('ad-popup-modal').remove();openSiteAdModal()">💳 اطلب موقعك الآن (1$)</button>
+    <button class="btn" style="width:100%;background:#374151;padding:9px;font-size:0.82rem;" onclick="document.getElementById('ad-popup-modal').remove()">لاحقاً ✖</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+window.hideSiteAd=function(){};
 function injectAdminBtn(){
   if(!isOwner())return;
   if(document.getElementById("adm-hdr-btn"))return;
@@ -38,12 +52,10 @@ function injectAdminBtn(){
 }
 window.addEventListener("load",()=>{
   addStyles();buildBar();
-  setTimeout(showAd,1500);
-  setInterval(showAd,AD_MS);
-  setInterval(injectAdminBtn,1500);
+  setInterval(showAdPopup,POPUP_MS); // منبثق كل دقيقتين
+  setInterval(injectAdminBtn,1200);
 });
 window.openSiteAdModal=function(){
-  window.hideSiteAd();
   if(document.getElementById("site-ad-modal"))return;
   const m=document.createElement("div");m.id="site-ad-modal";
   m.style.cssText="position:fixed;inset:0;background:rgba(5,7,12,.94);z-index:9998;display:flex;justify-content:center;align-items:center;padding:18px;overflow-y:auto;direction:rtl;";
@@ -55,8 +67,8 @@ window.openSiteAdModal=function(){
     <p style="color:#9ca3af;font-size:0.82rem;line-height:1.5;margin-bottom:10px;">حوّل <b style="color:#fbbf24;">1$ فقط</b> لحساب شام كاش التالي، ثم أرفق وصل التحويل:</p>
     <div style="text-align:center;margin-bottom:8px;"><canvas id="ad-qr" style="background:#fff;padding:8px;border-radius:10px;"></canvas></div>
     <div style="background:#070a12;padding:10px;border-radius:10px;border:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:6px;">
-      <span id="ad-acc" style="font-family:monospace;color:#fbbf24;font-size:0.72rem;direction:ltr;word-break:break-all;">${SHAM}</span>
-      <button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="copyShamAcc()">نسخ</button>
+      <span style="font-family:monospace;color:#fbbf24;font-size:0.72rem;direction:ltr;word-break:break-all;">${SHAM}</span>
+      <button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="navigator.clipboard.writeText('${SHAM}').then(()=>alert('✅ تم النسخ!'))">نسخ</button>
     </div>
     <input type="text" id="ord-name" placeholder="اسمك أو اسم متجرك">
     <input type="text" id="ord-contact" placeholder="واتساب أو إنستغرام">
@@ -66,15 +78,11 @@ window.openSiteAdModal=function(){
     <button id="ord-btn" class="btn btn-green" style="width:100%;" onclick="submitSiteOrder()">إرسال الطلب ✓</button>
   </div>`;
   document.body.appendChild(m);
-  if(window.QRious){new QRious({element:document.getElementById("ad-qr"),value:SHAM,size:150,level:"H"});}
+  if(window.QRious){new QRious({element:document.getElementById("ad-qr"),value:SHAM,size:140,level:"H"});}
 };
-window.copyShamAcc=function(){navigator.clipboard.writeText(SHAM).then(()=>alert("✅ تم نسخ رقم الحساب!"));};
 function compressReceipt(file){return new Promise(res=>{const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const s=Math.min(1,500/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.6));};img.src=e.target.result;};r.readAsDataURL(file);});}
 window.submitSiteOrder=async function(){
-  const n=document.getElementById("ord-name").value.trim();
-  const c=document.getElementById("ord-contact").value.trim();
-  const no=document.getElementById("ord-note").value.trim();
-  const f=document.getElementById("ord-img").files[0];
+  const n=document.getElementById("ord-name").value.trim(),c=document.getElementById("ord-contact").value.trim(),no=document.getElementById("ord-note").value.trim(),f=document.getElementById("ord-img").files[0];
   if(!n||!c||!f)return alert("يرجى تعبئة الاسم والتواصل وإرفاق وصل التحويل!");
   const btn=document.getElementById("ord-btn");btn.innerText="جاري الإرسال...";btn.disabled=true;
   try{
@@ -98,7 +106,7 @@ window.openAdminPanel=async function(){
     <div id="adm-list"><p style="color:#9ca3af;text-align:center;">جاري التحميل...</p></div>
   </div>`;
   document.body.appendChild(m);
-  loadOrders();
+  window.loadOrders();
 };
 window.loadOrders=async function(){
   const box=document.getElementById("adm-list");if(!box)return;
@@ -109,10 +117,7 @@ window.loadOrders=async function(){
     let arr=[];s.forEach(d=>arr.push({id:d.id,...d.data()}));
     arr.sort((a,b)=>(b.time?.seconds||0)-(a.time?.seconds||0));
     box.innerHTML=arr.map(o=>`<div style="background:#070a12;border:1px solid ${o.done?"#10b981":"#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-        <strong style="color:#60a5fa;">${o.name}</strong>
-        <span style="font-size:0.75rem;color:${o.done?"#34d399":"#fbbf24"};">${o.done?"✅ منجز":"⏳ جديد"}</span>
-      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#60a5fa;">${o.name}</strong><span style="font-size:0.75rem;color:${o.done?"#34d399":"#fbbf24"};">${o.done?"✅ منجز":"⏳ جديد"}</span></div>
       <p style="font-size:0.82rem;color:#34d399;margin:2px 0;">📲 ${o.contact}</p>
       <p style="font-size:0.82rem;color:#cbd5e1;margin:2px 0;">📝 ${o.note||"بدون ملاحظة"}</p>
       ${o.receipt?`<img src="${o.receipt}" style="width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin:8px 0;background:#000;">`:""}
@@ -125,11 +130,11 @@ window.loadOrders=async function(){
 };
 window.toggleOrder=async function(id,done){
   const {doc,updateDoc}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-  await updateDoc(doc(window.db,"site_orders",id),{done:!done});loadOrders();
+  await updateDoc(doc(window.db,"site_orders",id),{done:!done});window.loadOrders();
 };
 window.delOrder=async function(id){
   if(!confirm("حذف هذا الطلب؟"))return;
   const {doc,deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-  await deleteDoc(doc(window.db,"site_orders",id));loadOrders();
+  await deleteDoc(doc(window.db,"site_orders",id));window.loadOrders();
 };
 })();
