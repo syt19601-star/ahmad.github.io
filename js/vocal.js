@@ -1,5 +1,6 @@
 (function(){
 const BASE="https://ahmad1058483-ahmad-vocal.hf.space";
+
 async function callHF(endpoint,file,isVideo){
   const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("انتهت المهلة (120 ثانية). جرّب ملفاً أقصر.")),120000));
   const run=async()=>{
@@ -8,24 +9,40 @@ async function callHF(endpoint,file,isVideo){
     if(!up.ok)throw new Error("فشل رفع الملف للمساحة");
     const serverPath=(await up.json())[0];
     const fileObj={path:serverPath,orig_name:file.name,meta:{_type:"gradio.FileData"}};
-    const payload=JSON.stringify({data:[isVideo?{video:fileObj}:fileObj]});
-    const call=await fetch(BASE+"/gradio_api/call/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:payload});
-    if(!call.ok)throw new Error("المساحة مشغولة أو متوقفة، تأكد أنها Running");
-    const {event_id}=await call.json();
-    const stream=await fetch(BASE+"/gradio_api/call/"+endpoint+"/"+event_id);
-    const txt=await stream.text();
-    for(const line of txt.split("\n")){
-      if(line.startsWith("data:")){
-        try{
-          const p=JSON.parse(line.slice(5).trim());
-          if(Array.isArray(p)&&p[0]){
-            const o=p[0].video||p[0];
-            return o.url||(BASE+"/gradio_api/file="+o.path);
-          }
-        }catch(e){}
+    const payloads = isVideo
+      ? [[fileObj], [{video:fileObj}]]
+      : [[fileObj]];
+    let lastErr="";
+    for(const dataArr of payloads){
+      const payload=JSON.stringify({data:dataArr});
+      const call=await fetch(BASE+"/gradio_api/call/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:payload});
+      if(!call.ok){lastErr="المساحة مشغولة أو متوقفة";continue;}
+      const {event_id}=await call.json();
+      const stream=await fetch(BASE+"/gradio_api/call/"+endpoint+"/"+event_id);
+      const txt=await stream.text();
+      let ev="",result=null,errMsg="";
+      for(const line of txt.split("\n")){
+        if(line.startsWith("event:")) ev=line.slice(6).trim();
+        else if(line.startsWith("data:")){
+          const raw=line.slice(5).trim();
+          try{
+            const j=JSON.parse(raw);
+            if(ev==="error"||(typeof j==="string"&&j.toLowerCase().includes("error"))){errMsg=typeof j==="string"?j:raw;}
+            else if(Array.isArray(j)&&j.length>0){result=j;}
+          }catch(e){}
+        }
       }
+      if(result){
+        const first=result[0];
+        if(typeof first==="string")return BASE+"/gradio_api/file="+first;
+        if(first?.url)return first.url;
+        if(first?.path)return BASE+"/gradio_api/file="+first.path;
+        if(first?.video?.url)return first.video.url;
+        if(first?.video?.path)return BASE+"/gradio_api/file="+first.video.path;
+      }
+      lastErr=errMsg||"لم يصل الملف الناتج";
     }
-    throw new Error("لم يصل الملف الناتج، حاول مرة أخرى.");
+    throw new Error(lastErr);
   };
   return Promise.race([run(),timeout]);
 }
@@ -34,7 +51,7 @@ function build(){
   if(a&&a.dataset.b!=="1"){
     a.dataset.b="1";
     a.innerHTML=`<div class="tool-box"><h2>🎤 إزالة الموسيقى وعزل الصوت (AI)</h2>
-    <p style="color:#9ca3af;margin-bottom:10px">ارفع أغنية وسيفصل الذكاء الاصطناعي الصوت عن الموسيقى بنفس الاسم + 🎵❌</p>
+    <p style="color:#9ca3af;margin-bottom:10px">ارفع أغنية وسيفصل الصوت عن الموسيقى بنفس الاسم + 🎵❌</p>
     <input type="file" id="vc-file" accept="audio/*">
     <button id="vc-btn" class="btn btn-green" style="width:100%" onclick="processVocalRemover()">🚀 ابدأ إزالة الموسيقى</button>
     <div id="vc-prog" style="display:none;margin-top:12px;text-align:center;background:#070a12;padding:12px;border-radius:12px;">
@@ -66,18 +83,15 @@ function build(){
   }
 }
 window.processVocalRemover=async()=>{
-  const f=document.getElementById("vc-file").files[0];
-  if(!f)return alert("اختر أغنية أولاً!");
-  if(f.size>20*1024*1024)return alert("الملف كبير جداً (>20MB)، اختر مقطعاً أقصر.");
+  const f=document.getElementById("vc-file").files[0];if(!f)return alert("اختر أغنية أولاً!");
   const btn=document.getElementById("vc-btn"),pr=document.getElementById("vc-prog"),rs=document.getElementById("vc-res"),bar=document.getElementById("vc-bar"),st=document.getElementById("vc-st");
   btn.disabled=true;pr.style.display="block";rs.style.display="none";let p=10;bar.style.width="10%";
   const iv=setInterval(()=>{if(p<92){p+=2;bar.style.width=p+"%";st.innerText="🤖 جاري المعالجة... "+p+"%";}},1000);
   try{
-    st.innerText="⏫ جاري رفع الأغنية لـ Hugging Face...";
+    st.innerText="⏫ جاري رفع الأغنية...";
     const url=await callHF("remove_music",f,false);
     clearInterval(iv);bar.style.width="100%";
-    const base=f.name.includes(".")?f.name.slice(0,f.name.lastIndexOf(".")):f.name;
-    const out=base+" 🎵❌.mp3";
+    const base=f.name.includes(".")?f.name.slice(0,f.name.lastIndexOf(".")):f.name,out=base+" 🎵❌.mp3";
     document.getElementById("vc-audio").src=url;
     const dl=document.getElementById("vc-dl");dl.href=url;dl.download=out;dl.innerText="⬇️ تحميل ("+out+")";
     pr.style.display="none";rs.style.display="block";
@@ -85,18 +99,15 @@ window.processVocalRemover=async()=>{
   btn.disabled=false;
 };
 window.processVideoRemover=async()=>{
-  const f=document.getElementById("vv-file").files[0];
-  if(!f)return alert("اختر فيديو أولاً!");
-  if(f.size>30*1024*1024)return alert("الفيديو كبير جداً (>30MB)، اختر مقطعاً أقصر.");
+  const f=document.getElementById("vv-file").files[0];if(!f)return alert("اختر فيديو أولاً!");
   const btn=document.getElementById("vv-btn"),pr=document.getElementById("vv-prog"),rs=document.getElementById("vv-res"),bar=document.getElementById("vv-bar"),st=document.getElementById("vv-st");
   btn.disabled=true;pr.style.display="block";rs.style.display="none";let p=10;bar.style.width="10%";
   const iv=setInterval(()=>{if(p<92){p+=2;bar.style.width=p+"%";st.innerText="🎬 جاري المعالجة... "+p+"%";}},1200);
   try{
-    st.innerText="⏫ جاري رفع الفيديو لـ Hugging Face...";
+    st.innerText="⏫ جاري رفع الفيديو...";
     const url=await callHF("remove_video_music",f,true);
     clearInterval(iv);bar.style.width="100%";
-    const base=f.name.includes(".")?f.name.slice(0,f.name.lastIndexOf(".")):f.name;
-    const out=base+" 🎵❌.mp4";
+    const base=f.name.includes(".")?f.name.slice(0,f.name.lastIndexOf(".")):f.name,out=base+" 🎵❌.mp4";
     document.getElementById("vv-video").src=url;
     const dl=document.getElementById("vv-dl");dl.href=url;dl.download=out;dl.innerText="⬇️ تحميل ("+out+")";
     pr.style.display="none";rs.style.display="block";
