@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ موقع أحمد المجاني 100% | الإصدار الجديد</title>
+<meta name="description" content="ألعاب وأدوات ذكية مجانية في مكان واحد.">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3b82f6">
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="goHome()">⚡ موقع أحمد</div>
+  <div class="hdr-btns">
+    <button class="home-btn" onclick="toggleTheme()" id="theme-btn">☀️</button>
+    <button class="home-btn" id="auth-btn" onclick="toggleAuth()">🔵 دخول</button>
+    <button class="home-btn" onclick="goHome()">🏠</button>
+  </div>
+</header>
+
+<div id="home-view">
+  <h1 class="hero-title">مرحباً بك في موقع أحمد المجاني 100%</h1>
+  <p class="hero-sub">اختر القسم الذي يناسبك</p>
+
+  <div class="search-wrap">
+    <input type="text" id="home-search" placeholder="🔍 ابحث عن لعبة أو أداة..." oninput="filterCards()">
+    <div class="home-tabs">
+      <button class="tab active" onclick="setCat('all',this)">✨ الكل</button>
+      <button class="tab" onclick="setCat('tools',this)">🛠️ أدوات</button>
+      <button class="tab" onclick="setCat('social',this)">💬 تواصل</button>
+      <button class="tab" onclick="setCat('online',this)">🎮 أونلاين</button>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="menu-grid">
+    <!-- الأدوات -->
+    <div class="menu-card" data-cat="tools" onclick="openSection('sec-tools')"><span class="ico">🛠️</span><h3>1. صندوق الأدوات الذكية</h3><p>زخرفة، حاسبة، QR، واتساب، وتقسيم الحساب.</p></div>
+    <div class="menu-card" data-cat="tools" onclick="openSection('sec-love')"><span class="ico">❤️</span><h3>4. مقياس الحب والتوافق</h3><p>نسبة التوافق بين اسمين.</p></div>
+    <div class="menu-card" data-cat="tools" onclick="openSection('sec-capsule')"><span class="ico">⏳</span><h3>18. كبسولة الزمن</h3><p>رسالة للمستقبل.</p></div>
+
+    <!-- التواصل -->
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-games')"><span class="ico">🕹️</span><h3>2. ركن الألعاب والمقالب</h3><p>صراحة، قرعة، X-O، مقالب.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-crush')"><span class="ico">💘</span><h3>3. رادار الإعجاب السري</h3><p>تطابق سري.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-ngl')"><span class="ico">📩</span><h3>5. صارحني</h3><p>رسائل مجهولة.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-chat')"><span class="ico">💬</span><h3>6. الدردشة الحية</h3><p>تحدث مع الزوار.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-poll')"><span class="ico">🗳️</span><h3>7. مستشار القرارات</h3><p>استطلاعات رأي.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-confess')"><span class="ico">📢</span><h3>8. حائط الاعترافات</h3><p>اعترف بسرية.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-ideas')"><span class="ico">💡</span><h3>9. بنك الأفكار</h3><p>اقترح أفكاراً.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-court')"><span class="ico">⚖️</span><h3>14. محكمة الأصحاب</h3><p>من المخطئ؟</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-wyr')"><span class="ico">🎲</span><h3>17. لو خيروك</h3><p>نسب حية.</p></div>
+    <div class="menu-card" data-cat="social" onclick="openSection('sec-wheel')"><span class="ico">🎡</span><h3>30. عجلة الحظ</h3><p>تدوير + صناديق تحديات.</p></div>
+
+    <!-- الأونلاين -->
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-mafia')"><span class="ico">🕵️</span><h3>10. المافيا أونلاين</h3><p>أدوار سرية وشات.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-spy')"><span class="ico">🕵️‍♂️</span><h3>11. برا السالفة</h3><p>اكتشف الجاسوس.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-draw')"><span class="ico">🎨</span><h3>12. ارسم وخمّن</h3><p>ارسم وخلي أصحابك يخمنوا.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-bomb')"><span class="ico">💣</span><h3>13. القنبلة الموقوتة</h3><p>قبل الانفجار!</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-ship')"><span class="ico">🚢</span><h3>15. معركة السفن (1v1)</h3><p>اخفِ 4 سفن ودمّر أسطول خصمك!</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-quiz')"><span class="ico">🧠</span><h3>16. تحدي المعلومات</h3><p>10 أسئلة سريعة.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-c4')"><span class="ico">🔴🟡</span><h3>21. أربعة تربح</h3><p>1v1.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-code')"><span class="ico">🎯</span><h3>22. كاسر الشيفرة</h3><p>4 أرقام سرية.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-mem')"><span class="ico">🧠</span><h3>23. تحدي الذاكرة</h3><p>بطاقات مقلوبة.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-mine')"><span class="ico">💣</span><h3>24. كاسحة الألغام</h3><p>تجنب الـ 7 ألغام.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-know')"><span class="ico">💬</span><h3>25. هل تعرفني؟</h3><p>1v1 مسلي.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-xo')"><span class="ico">❌⭕</span><h3>26. إكس أو المتطورة</h3><p>1v1.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-rps')"><span class="ico">✂️</span><h3>27. حجر ورقة مقص</h3><p>1v1.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-wchain')"><span class="ico">🔠</span><h3>28. الكلمات المتسلسلة</h3><p>إقصاء فوري.</p></div>
+    <div class="menu-card" data-cat="online" onclick="openSection('sec-math')"><span class="ico">🧮</span><h3>29. سباق الرياضيات</h3><p>1v1.</p></div>
+  </div>
+</div>
+
+<!-- الأقسام: فاضية مؤقتاً، نملأها بالمراحل القادمة -->
+<section id="sec-tools" class="sec-view"><h2>🛠️ الأدوات الذكية</h2><div class="tool-box" id="tools-box">قيد الإنشاء...</div></section>
+<section id="sec-games" class="sec-view"><h2>🕹️ الألعاب</h2><div class="tool-box">قيد الإنشاء...</div></section>
+<section id="sec-ngl" class="sec-view"><h2>📩 صارحني</h2><div class="tool-box">قيد الإنشاء...</div></section>
+<section id="sec-chat" class="sec-view"><h2>💬 الدردشة</h2><div class="tool-box">قيد الإنشاء...</div></section>
+<section id="sec-ship" class="sec-view"><h2>🚢 معركة السفن (1v1)</h2><div class="tool-box" id="sh-room-view">قيد الإنشاء...</div></section>
+<section id="sec-wheel" class="sec-view"><h2>🎡 عجلة الحظ</h2><div class="tool-box">قيد الإنشاء...</div></section>
+
+<footer>جميع الحقوق محفوظة © 2026 | موقع أحمد المجاني 100%</footer>
+
+<script src="js/core.js"></script>
+</body>
+</html>
