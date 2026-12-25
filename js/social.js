@@ -26,6 +26,7 @@
 
   // 1) صارحني
   let nglUnsub = null;
+
   function buildNglSection() {
     const sec = document.getElementById("sec-ngl");
     if (!sec || sec.dataset.built === "1") return;
@@ -33,13 +34,33 @@
     const params = new URLSearchParams(location.search);
     const toParam = params.get("to");
     const unameParam = params.get("uname") || "صديقك";
+
+    if (toParam) {
+      // ===== وضع الإرسال فقط (نظيف مثل NGL) =====
+      sec.innerHTML = `
+        <div style="max-width:480px;margin:10px auto;text-align:center;padding:8px;">
+          <div style="background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #4f46e5;border-radius:24px;padding:26px 18px;box-shadow:0 10px 30px rgba(0,0,0,0.45);">
+            <div style="font-size:2.6rem;margin-bottom:8px;">💌</div>
+            <h2 style="font-size:1.45rem;color:#fff;margin-bottom:6px;font-weight:900;">صارحني</h2>
+            <p style="color:#c7d2fe;font-size:0.95rem;margin-bottom:18px;line-height:1.6;">
+              أرسل رسالة مجهولة إلى <strong style="color:#fbbf24;">${unameParam}</strong><br>
+              <span style="font-size:0.8rem;color:#a5b4fc;">🕵️ لن يعرف أحد من أنت!</span>
+            </p>
+            <textarea id="ngl-anon-text" rows="4" maxlength="500" placeholder="اكتب رسالتك السرية هنا..." oninput="document.getElementById('ngl-counter').innerText=this.value.length+' / 500'"
+              style="background:rgba(15,23,42,0.85);border:1px solid #4f46e5;border-radius:16px;padding:14px;color:#fff;width:100%;font-size:1rem;resize:none;margin-bottom:6px;outline:none;"></textarea>
+            <div id="ngl-counter" style="text-align:left;font-size:0.75rem;color:#818cf8;margin-bottom:14px;direction:ltr;">0 / 500</div>
+            <button class="btn" style="width:100%;background:linear-gradient(90deg,#ec4899,#8b5cf6);padding:14px;font-size:1.05rem;border-radius:16px;font-weight:800;border:none;cursor:pointer;" onclick="sendNglAnon('${toParam}')">إرسال مجهول 🕵️</button>
+          </div>
+          <div style="margin-top:16px;">
+            <a href="${location.origin}${location.pathname.replace(/index\.html$/, '')}" style="color:#9ca3af;font-size:0.82rem;text-decoration:none;">✨ بدك تستقبل رسائل مجهولة مثلك؟ اصنع رابطك من الموقع!</a>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // ===== وضع صاحب الحساب (بدون ?to=) =====
     sec.innerHTML = `
       <h2>📩 صارحني - رسائل مجهولة</h2>
-      <div id="ngl-send-box" style="display:none;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;margin-bottom:16px;">
-        <p style="color:#a78bfa;margin-bottom:10px;">أرسل رسالة مجهولة إلى <strong>${unameParam}</strong>:</p>
-        <textarea id="ngl-anon-text" rows="3" placeholder="اكتب رسالتك السرية هنا..."></textarea>
-        <button class="btn btn-purple" onclick="sendNglAnon('${toParam}')">إرسال مجهول 🕵️</button>
-      </div>
       <div id="ngl-logged-out" style="text-align:center;padding:15px 0;">
         <button class="btn" style="background:#fff;color:#000;" onclick="window.loginGoogle && window.loginGoogle()">🔵 سجّل دخولك للحصول على رابطك</button>
       </div>
@@ -51,25 +72,40 @@
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <h3>📥 صندوق الرسائل:</h3>
-          <button class="btn" style="padding:5px 10px;font-size:0.8rem;" onclick="startNglListener()">تحديث 🔄</button>
+          <button class="btn" style="padding:5px 10px;font-size:0.8rem;" onclick="window.startNglListener()">تحديث 🔄</button>
         </div>
         <div id="ngl-messages-list"></div>
       </div>`;
-    if (toParam) document.getElementById("ngl-send-box").style.display = "block";
   }
 
   window.copyNglUrl = function () {
     navigator.clipboard.writeText(document.getElementById("ngl-my-url").innerText).then(() => toast("✅ تم نسخ الرابط!", "success"));
   };
+
   window.sendNglAnon = async function (toUid) {
     const txtEl = document.getElementById("ngl-anon-text");
     const txt = txtEl.value.trim();
     if (!txt) return toast("اكتب رسالتك أولاً!", "warning");
     txtEl.value = "";
-    const { collection, addDoc, serverTimestamp } = await fs();
-    await addDoc(collection(window.db, "messages"), { toUid, text: txt, time: serverTimestamp() });
-    toast("✅ تم إرسال رسالتك المجهولة!", "success");
+    const params = new URLSearchParams(location.search);
+    const unameParam = params.get("uname") || "صديقك";
+    try {
+      const { collection, addDoc, serverTimestamp } = await fs();
+      await addDoc(collection(window.db, "messages"), { toUid, text: txt, time: serverTimestamp() });
+      const sec = document.getElementById("sec-ngl");
+      sec.innerHTML = `
+        <div style="max-width:480px;margin:20px auto;text-align:center;padding:20px;background:#070a12;border:1px solid #10b981;border-radius:20px;">
+          <div style="font-size:3rem;">✅</div>
+          <h2 style="color:#34d399;margin:10px 0;">تم إرسال رسالتك المجهولة!</h2>
+          <p style="color:#9ca3af;margin-bottom:18px;">وصلت رسالتك إلى <strong style="color:#fbbf24;">${unameParam}</strong> بسرية تامة.</p>
+          <button class="btn btn-purple" onclick="location.reload()">أرسل رسالة أخرى 💌</button>
+        </div>`;
+      toast("✅ تم إرسال رسالتك المجهولة!", "success");
+    } catch (e) {
+      alert("خطأ في الإرسال: " + e.message);
+    }
   };
+
   window.startNglListener = function () {
     if (!window.currentUser || !window.db) return;
     const uidNow = window.currentUser.uid;
@@ -332,7 +368,11 @@
       const logged = !!window.currentUser;
       const nglOut = document.getElementById("ngl-logged-out"), nglIn = document.getElementById("ngl-logged-in");
       const pollOut = document.getElementById("poll-logged-out"), pollCre = document.getElementById("poll-creator");
-      if (nglOut && nglIn) { nglOut.style.display = logged ? "none" : "block"; nglIn.style.display = logged ? "block" : "none"; if (logged) window.startNglListener(); }
+      const toP = new URLSearchParams(location.search).get("to");
+      if (nglOut && nglIn) {
+        if (toP) { nglOut.style.display = "none"; nglIn.style.display = "none"; }
+        else { nglOut.style.display = logged ? "none" : "block"; nglIn.style.display = logged ? "block" : "none"; if (logged) window.startNglListener(); }
+      }
       if (pollOut && pollCre) { pollOut.style.display = logged ? "none" : "block"; pollCre.style.display = logged ? "block" : "none"; }
     }
     syncAuthUI(); setInterval(syncAuthUI, 2000);
