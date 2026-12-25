@@ -34,3 +34,29 @@ footer { text-align:center; padding:18px; color:var(--muted); font-size:0.82rem;
 
 body.light-mode { --bg:#f3f4f6; --card:#ffffff; --border:#d1d5db; --text:#111827; --muted:#4b5563; }
 body.light-mode input, body.light-mode textarea { color:#111827; }
+
+/* ===== تصميم لعبة X-O ===== */
+#xo-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 260px;
+  margin: 15px auto;
+}
+.xo-cell {
+  aspect-ratio: 1;
+  background: #070a12;
+  border: 2px solid #1f2937;
+  border-radius: 14px;
+  font-size: 2.2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #f9fafb;
+  user-select: none;
+}
+.xo-cell:hover {
+  border-color: #3b82f6;
+}

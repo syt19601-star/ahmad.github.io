@@ -86,3 +86,17 @@ window.resetXO = function () {
 };
 
 console.log("✅ games.js جاهز");
+
+// رسم البورد تلقائياً عند فتح تبويب X-O
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.textContent && e.target.textContent.includes("X-O")) {
+    setTimeout(() => { if (typeof window.renderXO === "function") window.renderXO(); }, 50);
+  }
+});
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    if (document.getElementById("xo-board") && typeof window.renderXO === "function") {
+      window.renderXO();
+    }
+  }, 300);
+});
