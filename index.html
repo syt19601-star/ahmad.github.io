@@ -11,6 +11,16 @@
 <link rel="icon" href="icon-192.png">
 </head>
 <body>
+<script>
+(function(){
+  if(!new URLSearchParams(location.search).get("prank")) return;
+  document.documentElement.style.background="#000";
+  document.documentElement.style.overflow="hidden";
+  var st=document.createElement("style");
+  st.textContent="body>*:not(.prank-ov){display:none!important;}";
+  document.head.appendChild(st);
+})();
+</script>
 
 <header>
   <div class="logo" onclick="goHome()">⚡ موقع أحمد</div>
@@ -274,7 +284,7 @@ window.addEventListener('load', function(){ setTimeout(bootXO, 300); setTimeout(
 <script src="js/bomb.js?v=1"></script>
 <script src="js/draw.js?v=1"></script>
 <script src="js/ship.js?v=1"></script>
-<script src="js/pranks.js?v=2"></script>
+<script src="js/pranks.js?v=3"></script>
 <script src="js/react.js?v=1"></script>
 <script src="js/vocal.js?v=3"></script>
 <script src="js/rps.js?v=1"></script>

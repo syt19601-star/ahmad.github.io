@@ -45,6 +45,7 @@ function reveal(ov,name,msg){
 }
 function runPrank(t,name,msg,q,esc){
   const ov=document.createElement("div");
+  ov.className="prank-ov";
   ov.style.cssText="position:fixed;inset:0;background:#000;z-index:99999;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:system-ui,sans-serif;overflow:hidden;direction:rtl;";
   document.body.appendChild(ov);
   document.body.style.overflow="hidden";
@@ -65,8 +66,7 @@ function prankRun(ov,name,msg,q,esc){
       <button id="pr-yes" style="padding:15px 30px;background:#10b981;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">نعم أكيد!</button>
       <button id="pr-no" style="padding:15px 30px;background:#ef4444;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">لا</button>
     </div>`;
-  const escapeBtn=document.getElementById(escapeYes?"pr-yes":"pr-no"),normalBtn=document.getElementById(escapeYes?"pr-no":"pr-yes");let mv=0;
-  const dod=(e)=>{e.preventDefault();escapeBtn.style.position="fixed";escapeBtn.style.left=Math.random()*(window.innerWidth-100)+"px";escapeBtn.style.top=(Math.random()*400+150)+"px";if(++mv>5)reveal(ov,name,msg);};
+  const escapeBtn=document.getElementById(escapeYes?"pr-yes":"pr-no"),normalBtn=document.getElementById(escapeYes?"pr-no":"pr-yes");const dod=(e)=>{e.preventDefault();escapeBtn.style.position="fixed";escapeBtn.style.left=Math.random()*(window.innerWidth-100)+"px";escapeBtn.style.top=(Math.random()*400+150)+"px";};
   escapeBtn.onmouseover=dod;escapeBtn.onclick=dod;escapeBtn.ontouchstart=dod;
   normalBtn.onclick=()=>reveal(ov,name,msg);
 }
@@ -91,11 +91,15 @@ function prankVirus(ov,name,msg){
   const files=["صور.jpg","واتساب.zip","محادثات.txt","فيديوهات.mp4","عمل.pdf","كلمات.key"];let i=0;
   const t=setInterval(()=>{if(i>=files.length){clearInterval(t);reveal(ov,name,msg);return;}document.getElementById("vs").innerHTML+=`<div style="color:#f00">🔒 ENCRYPTING: ${files[i]}</div>`;i++;},500);
 }
-window.addEventListener("load",()=>{
-  setTimeout(()=>{
-    build();
-    const p=new URLSearchParams(location.search),t=p.get("prank");
-    if(t){const n=p.get("name")||"صديقي",m=p.get("msg")||"تعجبك؟ 😂",q=p.get("q")||"هل تعطيني 10$؟",esc=p.get("esc")||"no";setTimeout(()=>runPrank(t,n,m,q,esc),200);}
-  },1200);
-});
+(function(){
+  const p=new URLSearchParams(location.search),t=p.get("prank");
+  if(t){
+    const n=p.get("name")||"صديقي",m=p.get("msg")||"تعجبك؟ 😂",q=p.get("q")||"هل تعطيني 10$؟",esc=p.get("esc")||"no";
+    const fire=()=>{try{runPrank(t,n,m,q,esc);}catch(e){setTimeout(()=>runPrank(t,n,m,q,esc),80);}};
+    if(document.body){setTimeout(fire,20);}
+    else{document.addEventListener("DOMContentLoaded",()=>setTimeout(fire,20));}
+  } else {
+    window.addEventListener("load",()=>setTimeout(build,1200));
+  }
+})();
 })();
