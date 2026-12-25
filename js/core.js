@@ -41,3 +41,11 @@ window.toggleAuth = function () {
 };
 
 console.log("✅ core.js جاهز");
+
+window.showTool = function (id, btn) {
+  document.querySelectorAll('#sec-tools .tool-box').forEach(b => b.style.display = 'none');
+  const box = document.getElementById(id);
+  if (box) { box.style.display = 'block'; box.classList.add('active'); }
+  document.querySelectorAll('#sec-tools .tabs .tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+};

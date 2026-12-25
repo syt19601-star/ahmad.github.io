@@ -72,7 +72,66 @@
 </div>
 
 <!-- الأقسام: فاضية مؤقتاً، نملأها بالمراحل القادمة -->
-<section id="sec-tools" class="sec-view"><h2>🛠️ الأدوات الذكية</h2><div class="tool-box" id="tools-box">قيد الإنشاء...</div></section>
+<section id="sec-tools" class="sec-view">
+  <h2>🛠️ صندوق الأدوات الذكية</h2>
+  <div class="tabs" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;">
+    <button class="tab active" onclick="showTool('t-fancy',this)">✨ زخرفة</button>
+    <button class="tab" onclick="showTool('t-gpa',this)">🎓 معدل</button>
+    <button class="tab" onclick="showTool('t-split',this)">💸 تقسيم</button>
+    <button class="tab" onclick="showTool('t-wa',this)">💬 واتساب</button>
+    <button class="tab" onclick="showTool('t-qr',this)">📱 QR</button>
+    <button class="tab" onclick="showTool('t-pass',this)">🔐 كلمة مرور</button>
+    <button class="tab" onclick="showTool('t-text',this)">📝 نصوص</button>
+  </div>
+
+  <div id="t-fancy" class="tool-box active">
+    <input type="text" id="fancy-in" placeholder="اكتب اسمك..." oninput="makeFancy()">
+    <div id="fancy-list"></div>
+  </div>
+
+  <div id="t-gpa" class="tool-box" style="display:none;">
+    <div id="gpa-rows">
+      <div style="display:flex;gap:8px;margin-bottom:8px;"><input type="number" class="g-mark" placeholder="العلامة"><input type="number" class="g-hour" placeholder="الساعات" value="3"></div>
+    </div>
+    <div style="display:flex;gap:8px;"><button class="btn" onclick="addGpaRow()">+ مادة</button><button class="btn btn-green" onclick="calcGPA()">احسب</button></div>
+    <div id="gpa-res" style="display:none;margin-top:12px;text-align:center;"><h3 id="gpa-val" style="color:#60a5fa;font-size:1.8rem;"></h3><p id="gpa-grade" style="color:#10b981;"></p></div>
+  </div>
+
+  <div id="t-split" class="tool-box" style="display:none;">
+    <input type="number" id="sp-total" placeholder="المبلغ الإجمالي">
+    <input type="number" id="sp-people" placeholder="عدد الأشخاص">
+    <button class="btn" onclick="calcSplit()">قسّم</button>
+    <div id="sp-res" style="display:none;margin-top:12px;text-align:center;"><h2 id="sp-each" style="color:#fbbf24;font-size:2rem;"></h2></div>
+  </div>
+
+  <div id="t-wa" class="tool-box" style="display:none;">
+    <input type="tel" id="wa-num" placeholder="الرقم مع رمز الدولة">
+    <input type="text" id="wa-msg" placeholder="الرسالة (اختياري)">
+    <button class="btn" onclick="makeWA()">إنشاء رابط</button>
+    <div id="wa-res" style="display:none;margin-top:12px;text-align:center;"><p id="wa-link" style="word-break:break-all;color:#60a5fa;"></p><a id="wa-open" href="#" target="_blank" class="btn btn-green">فتح واتساب</a></div>
+  </div>
+
+  <div id="t-qr" class="tool-box" style="display:none;">
+    <input type="text" id="qr-input" placeholder="نص أو رابط...">
+    <button class="btn" onclick="makeQR()">توليد QR</button>
+    <div id="qr-res" style="display:none;margin-top:12px;text-align:center;"><canvas id="qr-canvas" style="background:#fff;padding:10px;border-radius:12px;"></canvas><br><button class="btn btn-green" onclick="downloadQR()">تحميل</button></div>
+  </div>
+
+  <div id="t-pass" class="tool-box" style="display:none;">
+    <select id="pass-len"><option value="12">12 حرف</option><option value="16" selected>16 حرف</option><option value="24">24 حرف</option></select>
+    <button class="btn" onclick="makePass()">توليد</button>
+    <div id="pass-res" style="display:none;margin-top:12px;text-align:center;"><h3 id="pass-val" style="font-family:monospace;direction:ltr;word-break:break-all;"></h3></div>
+  </div>
+
+  <div id="t-text" class="tool-box" style="display:none;">
+    <textarea id="txt-area" rows="4" placeholder="اكتب النص..." oninput="countText()"></textarea>
+    <div style="display:flex;gap:10px;text-align:center;">
+      <div style="flex:1;background:#1f2937;padding:10px;border-radius:10px;"><h3 id="c-words" style="color:#60a5fa;">0</h3><span>كلمة</span></div>
+      <div style="flex:1;background:#1f2937;padding:10px;border-radius:10px;"><h3 id="c-chars" style="color:#60a5fa;">0</h3><span>حرف</span></div>
+      <div style="flex:1;background:#1f2937;padding:10px;border-radius:10px;"><h3 id="c-time" style="color:#60a5fa;">0</h3><span>دقيقة</span></div>
+    </div>
+  </div>
+</section>
 <section id="sec-games" class="sec-view"><h2>🕹️ الألعاب</h2><div class="tool-box">قيد الإنشاء...</div></section>
 <section id="sec-ngl" class="sec-view"><h2>📩 صارحني</h2><div class="tool-box">قيد الإنشاء...</div></section>
 <section id="sec-chat" class="sec-view"><h2>💬 الدردشة</h2><div class="tool-box">قيد الإنشاء...</div></section>
@@ -81,6 +140,8 @@
 
 <footer>جميع الحقوق محفوظة © 2026 | موقع أحمد المجاني 100%</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
 <script src="js/core.js"></script>
+<script src="js/tools.js"></script>
 </body>
 </html>
