@@ -146,5 +146,27 @@ window.showTool = function(id, btn){
 <section id="sec-math" class="sec-view"><h2>🧮 سباق الرياضيات</h2><div class="tool-box"><p style="color:#9ca3af;">قيد الإنشاء...</p></div></section>
 <section id="sec-vocal" class="sec-view"><h2>🎤 إزالة الموسيقى</h2><div class="tool-box"><p style="color:#9ca3af;">قيد الإنشاء...</p></div></section>
 <section id="sec-vidvocal" class="sec-view"><h2>🎬 إزالة موسيقى الفيديو</h2><div class="tool-box"><p style="color:#9ca3af;">قيد الإنشاء...</p></div></section>
+
+<script>
+// فرض التنقل بشكل مباشر عشان ما يتأثر بأي خطأ بملفات ثانية
+window.openSection = function(id) {
+  document.querySelectorAll(".sec-view").forEach(v => v.style.display = "none");
+  const hv = document.getElementById("home-view");
+  if (hv) hv.style.display = "none";
+  const target = document.getElementById(id);
+  if (target) {
+    target.style.display = "block";
+    window.scrollTo({top:0, behavior:"smooth"});
+  } else {
+    alert("القسم غير موجود: " + id);
+  }
+};
+window.goHome = function() {
+  document.querySelectorAll(".sec-view").forEach(v => v.style.display = "none");
+  const hv = document.getElementById("home-view");
+  if (hv) hv.style.display = "block";
+};
+</script>
+
 </body>
 </html>
