@@ -80,12 +80,12 @@ function render(r){
   let enemyGrid="";
   for(let i=0;i<N*N;i++){
     const shot=myShots.includes(i);
-    enemyGrid+=`<div onclick="${isTurn&&!shot?"shootCell("+i+")":""}" style="${cellStyle(false,shot,false)}${isTurn&&!shot?"":"opacity:0.7"}">${shot?"🎯":""}</div>`;
+    const _eh=shot&&((enemy&&enemy.ships)||[]).includes(i);enemyGrid+=`<div onclick="${isTurn&&!shot?"shootCell("+i+")":""}" style="background:${_eh?"#7f1d1d":(shot?"#1e40af":"#1f2937")};color:#fff;border:2px solid #1f2937;border-radius:10px;aspect-ratio:1;font-size:1.15rem;display:flex;align-items:center;justify-content:center;cursor:${isTurn&&!shot?"pointer":"default"};${isTurn&&!shot?"":"opacity:0.7"}">${_eh?"💥":(shot?"💧":"")}</div>`;
   }
   let myGrid="";
   for(let i=0;i<N*N;i++){
     const has=myShips.includes(i);
-    myGrid+=`<div style="${cellStyle(has,false,true)}">${has?"🚢":""}</div>`;
+    const _es=(enemy&&enemy.shots)||[];const _eh2=_es.includes(i)&&has;myGrid+=`<div style="background:${_eh2?"#7f1d1d":(has?"#3b82f6":(_es.includes(i)?"#1e40af":"#070a12"))};color:#fff;border:2px solid #1f2937;border-radius:10px;aspect-ratio:1;font-size:1.15rem;display:flex;align-items:center;justify-content:center;">${_eh2?"💥":(has?"🚢":(_es.includes(i)?"💧":""))}</div>`;
   }
   rv.innerHTML=`<div style="text-align:center;margin-bottom:6px;font-weight:bold;color:${isTurn?"#34d399":"#fbbf24"}">${isTurn?"⚔️ دورك! اضرب على شبكة الخصم":"⏳ دور "+esc(enemy?enemy.name:"الخصم")+"..."}</div>
   <p style="text-align:center;color:#9ca3af;font-size:0.82rem;margin-bottom:4px">🎯 شبكة ${esc(enemy?enemy.name:"الخصم")}</p>
