@@ -16,7 +16,6 @@ var RECIPES=[
   {t:"🛡️ Diamond Armor", r:"24 Diamond"},
   {t:"🎯 Enchanting Table", r:"4 Obsidian + 2 Diamond + 1 Book"}
 ];
-
 var MOBS=[
   {n:"Zombie", hp:20, dmg:3, drop:"Rotten Flesh, Iron Ingot"},
   {n:"Skeleton", hp:20, dmg:4, drop:"Bone, Arrow, Bow"},
@@ -29,8 +28,9 @@ var MOBS=[
   {n:"Piglin", hp:16, dmg:5, drop:"Gold, Crying Obsidian"}
 ];
 
-function build(){
-  var s=document.getElementById("sec-minecraft");if(!s||s.dataset.built)return;
+function mcBuild(){
+  var s=document.getElementById("sec-minecraft");
+  if(!s||s.dataset.built)return;
   s.dataset.built="1";
   s.innerHTML='<div class="tool-box"><div id="mc-app"></div></div>';
   mcHome();
@@ -79,9 +79,111 @@ window.mcCalcRun=function(){
   var l=parseFloat(document.getElementById("mc-l").value)||0;
   var h=parseFloat(document.getElementById("mc-h").value)||0;
   if(w<=0||l<=0||h<=0)return alert("أدخل الأبعاد أولاً!");
-  var floorW=w*l, floorC=Math.ceil(floorW);
-  var walls=(2*w+2*l)*h, wallsC=Math.ceil(walls);
-  var roof=Math.ceil(w*l*1.1);
+  var floorC=Math.ceil(w*l), wallsC=Math.ceil((2*w+2*l)*h), roof=Math.ceil(w*l*1.1);
   var res=document.getElementById("mc-calc-res");
-  res.innerHTML='<div style="background:#070a12;border:1px solid #10b981;border-radius:14px;padding:14px"><h3 style="color:#34d399;margin-bottom:10px">📊 النتيجة</h3><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span>🟫 الأرضية:</span><strong style="color:#60a5fa">'+floorC+' بلوك</strong></div><div style="display:flex;justify-content:space-between"><span>🧱 الجدران:</span><strong style="color:#60a5fa">'+wallsC+' بلوك</strong></div><div style="display:flex;justify-content:space-between"><span>🏠 السقف (تقديري):</span><strong style="color:#60a5fa">'+roof+' بلوك</strong></div><div style="display:flex;justify-content:space-between;border-top:1px solid #1f2937;padding-top:8px;margin-top:8px"><span style="color:#fbbf24">📦 الإجمالي:</span><strong style="color:#fbbf24;font-size:1.1rem">'+(floorC+wallsC+roof)+' بلوك</strong></div></div></div>';
+  res.innerHTML='<div style="background:#070a12;border:1px solid #10b981;border-radius:14px;padding:14px"><h3 style="color:#34d399;margin-bottom:10px">📊 النتيجة</h3><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span>🟫 الأرضية:</span><strong style="color:#60a5fa">'+floorC+' بلوك</strong></div><div style="display:flex;justify-content:space-between"><span>🧱 الجدران:</span><strong style="color:#60a5fa">'+wallsC+' بلوك</strong></div><div style="display:flex;justify-content:space-between"><span>🏠 السقف:</span><strong style="color:#60a5fa">'+roof+' بلوك</strong></div><div style="display:flex;justify-content:space-between;border-top:1px solid #1f2937;padding-top:8px;margin-top:8px"><span style="color:#fbbf24">📦 الإجمالي:</span><strong style="color:#fbbf24;font-size:1.1rem">'+(floorC+wallsC+roof)+' بلوك</strong></div></div></div>';
 };
+
+window.mcMobs=function(){
+  var app=document.getElementById("mc-app");if(!app)return;
+  var h='<button class="btn" style="background:#374151;padding:6px 12px;font-size:.8rem;margin-bottom:12px" onclick="mcHome()">← رجوع</button>';
+  h+='<h2 style="margin-bottom:12px">👹 جدول الموبات</h2>';
+  h+='<div style="display:flex;flex-direction:column;gap:8px">';
+  MOBS.forEach(function(m){
+    h+='<div style="background:#070a12;border:1px solid #1f2937;border-radius:12px;padding:12px"><h3 style="color:#ef4444;font-size:.92rem;margin-bottom:6px">'+m.n+'</h3><div style="display:flex;gap:10px;font-size:.78rem"><span style="color:#34d399">❤️ HP: '+m.hp+'</span><span style="color:#fbbf24">⚔️ الضرر: '+m.dmg+'</span></div><p style="color:#9ca3af;font-size:.78rem;margin-top:4px">📦 الدروب: '+m.drop+'</p></div>';
+  });
+  h+='</div>';
+  app.innerHTML=h;
+};
+
+window.mcCmd=function(){
+  var app=document.getElementById("mc-app");if(!app)return;
+  var h='<button class="btn" style="background:#374151;padding:6px 12px;font-size:.8rem;margin-bottom:12px" onclick="mcHome()">← رجوع</button>';
+  h+='<h2 style="margin-bottom:12px">⌨️ مولّد الأوامر</h2>';
+  h+='<select id="mc-type" onchange="mcCmdForm()" style="margin-bottom:10px"><option value="give">/give - إعطاء عنصر</option><option value="tp">/tp - نقل لاعب</option><option value="summon">/summon - استدعاء مخلوق</option><option value="effect">/effect - تأثير</option><option value="weather">/weather - الطقس</option><option value="time">/time - الوقت</option></select>';
+  h+='<div id="mc-form"></div>';
+  h+='<div id="mc-cmd-out" style="display:none;background:#070a12;border:1px solid #10b981;border-radius:12px;padding:12px;margin-top:12px"><p style="color:#34d399;font-size:.8rem;margin-bottom:6px">📋 الأمر:</p><p id="mc-cmd-text" style="color:#fff;font-family:monospace;font-size:.85rem;direction:ltr;word-break:break-all;margin-bottom:8px"></p><button class="btn btn-green" style="width:100%" onclick="mcCopyCmd()">نسخ</button></div>';
+  app.innerHTML=h;
+  mcCmdForm();
+};
+
+window.mcCmdForm=function(){
+  var type=document.getElementById("mc-type").value;
+  var form=document.getElementById("mc-form");if(!form)return;
+  var h="";
+  if(type==="give"){
+    h+='<input type="text" id="mc-player" placeholder="اسم اللاعب" value="@p">';
+    h+='<input type="text" id="mc-item" placeholder="اسم العنصر (مثل: diamond_sword)">';
+    h+='<input type="number" id="mc-count" placeholder="العدد" value="1">';
+  } else if(type==="tp"){
+    h+='<input type="text" id="mc-player" placeholder="اللاعب" value="@p">';
+    h+='<input type="number" id="mc-x" placeholder="X" value="0">';
+    h+='<input type="number" id="mc-y" placeholder="Y" value="64">';
+    h+='<input type="number" id="mc-z" placeholder="Z" value="0">';
+  } else if(type==="summon"){
+    h+='<input type="text" id="mc-entity" placeholder="المخلوق (مثل: zombie)">';
+    h+='<input type="number" id="mc-x" placeholder="X" value="0">';
+    h+='<input type="number" id="mc-y" placeholder="Y" value="64">';
+    h+='<input type="number" id="mc-z" placeholder="Z" value="0">';
+  } else if(type==="effect"){
+    h+='<input type="text" id="mc-player" placeholder="اللاعب" value="@p">';
+    h+='<input type="text" id="mc-effect" placeholder="التأثير (مثل: speed)">';
+    h+='<input type="number" id="mc-dur" placeholder="المدة (ثواني)" value="60">';
+    h+='<input type="number" id="mc-amp" placeholder="القوة (0-255)" value="1">';
+  } else if(type==="weather"){
+    h+='<select id="mc-weather"><option value="clear">☀️ صافي</option><option value="rain">🌧️ مطر</option><option value="thunder">⛈️ رعد</option></select>';
+  } else if(type==="time"){
+    h+='<select id="mc-time"><option value="day">☀️ نهار</option><option value="noon">🕛 ظهر</option><option value="night">🌙 ليل</option><option value="midnight">🕛 منتصف الليل</option><option value="sunrise">🌅 شروق</option><option value="sunset">🌇 غروب</option></select>';
+  }
+  h+='<button class="btn btn-green" style="width:100%" onclick="mcGenCmd()">توليد الأمر</button>';
+  form.innerHTML=h;
+};
+
+window.mcGenCmd=function(){
+  var type=document.getElementById("mc-type").value;
+  var cmd="";
+  if(type==="give"){
+    var p=document.getElementById("mc-player").value||"@p";
+    var it=document.getElementById("mc-item").value.trim();
+    var c=document.getElementById("mc-count").value||"1";
+    if(!it)return alert("اكتب اسم العنصر!");
+    cmd="/give "+p+" minecraft:"+it+" "+c;
+  } else if(type==="tp"){
+    var p=document.getElementById("mc-player").value||"@p";
+    var x=document.getElementById("mc-x").value||"0";
+    var y=document.getElementById("mc-y").value||"64";
+    var z=document.getElementById("mc-z").value||"0";
+    cmd="/tp "+p+" "+x+" "+y+" "+z;
+  } else if(type==="summon"){
+    var e=document.getElementById("mc-entity").value.trim();
+    var x=document.getElementById("mc-x").value||"0";
+    var y=document.getElementById("mc-y").value||"64";
+    var z=document.getElementById("mc-z").value||"0";
+    if(!e)return alert("اكتب اسم المخلوق!");
+    cmd="/summon minecraft:"+e+" "+x+" "+y+" "+z;
+  } else if(type==="effect"){
+    var p=document.getElementById("mc-player").value||"@p";
+    var ef=document.getElementById("mc-effect").value.trim();
+    var d=document.getElementById("mc-dur").value||"60";
+    var a=document.getElementById("mc-amp").value||"1";
+    if(!ef)return alert("اكتب اسم التأثير!");
+    cmd="/effect give "+p+" minecraft:"+ef+" "+d+" "+a;
+  } else if(type==="weather"){
+    cmd="/weather "+document.getElementById("mc-weather").value;
+  } else if(type==="time"){
+    cmd="/time set "+document.getElementById("mc-time").value;
+  }
+  document.getElementById("mc-cmd-text").innerText=cmd;
+  document.getElementById("mc-cmd-out").style.display="block";
+};
+
+window.mcCopyCmd=function(){
+  var t=document.getElementById("mc-cmd-text").innerText;
+  navigator.clipboard.writeText(t).then(function(){
+    if(window.showToast)window.showToast("✅ تم نسخ الأمر!","success");else alert("✅ تم نسخ الأمر!");
+  });
+};
+
+window.addEventListener("load",function(){setTimeout(mcBuild,800);});
+setInterval(function(){if(!document.getElementById("sec-minecraft").dataset.built)mcBuild();},3000);
+})();

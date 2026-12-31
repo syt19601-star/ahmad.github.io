@@ -110,6 +110,26 @@ window._MC_COMMANDS = window._MC_COMMANDS.concat([
   {cat:"tools", icon:"🧪", name:"جرعة سحرية", desc:"جرعة سحرية", cmd:"/give @p potion{Potion:\"minecraft:healing\"}", ver:"java"},
   {cat:"tools", icon:"🪄", name:"عصا سحرية", desc:"عصا سحرية (سيف)", cmd:"/give @p stick{display:{Name:'{\"text\":\"🪄 عصا سحرية\"}'},Enchantments:[{id:sharpness,lvl:10}]}", ver:"java"},
   {cat:"tools", icon:"💎", name:"درع ألماس", desc:"درع ألماس", cmd:"/give @p diamond_chestplate{Enchantments:[{id:protection,lvl:10}]}", ver:"java"}
+,
+// ===== أوامر Bedrock إضافية =====
+  {cat:"beauty", icon:"🎨", name:"دخان Bedrock", desc:"جزيئات دخان", cmd:"/particle minecraft:basic_smoke_particle ~ ~1 ~ 0.5 0.5 0.5 0.1 30", ver:"bedrock"},
+  {cat:"beauty", icon:"💫", name:"نجوم Bedrock", desc:"جزيئات نجوم", cmd:"/particle minecraft:endrod ~ ~1 ~ 0.5 0.5 0.5 0.1 50", ver:"bedrock"},
+  {cat:"beauty", icon:"💧", name:"ماء Bedrock", desc:"جزيئات ماء", cmd:"/particle minecraft:water_splash_particle ~ ~ ~ 1 0.5 1 0.1 30", ver:"bedrock"},
+  {cat:"build", icon:"🏠", name:"منصة Bedrock", desc:"منصة تحت اللاعب", cmd:"/fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 stone", ver:"bedrock"},
+  {cat:"build", icon:"🌈", name:"لوحة ألوان Bedrock", desc:"لوحة ألوان", cmd:"/fill ~-3 ~ ~ ~3 ~3 ~ concrete", ver:"bedrock"},
+  {cat:"move", icon:"🚀", name:"طيران Bedrock", desc:"طيران سريع", cmd:"/effect @p speed 600 3", ver:"bedrock"},
+  {cat:"move", icon:"💨", name:"سرعة Bedrock", desc:"سرعة خارقة", cmd:"/effect @p speed 600 10", ver:"bedrock"},
+  {cat:"move", icon:"🦅", name:"قفزة Bedrock", desc:"قفزة عالية", cmd:"/effect @p jump_boost 600 4", ver:"bedrock"},
+  {cat:"mobs", icon:"🐉", name:"تنين Bedrock", desc:"تنين إندر", cmd:"/summon ender_dragon ~ ~2 ~", ver:"bedrock"},
+  {cat:"mobs", icon:"👻", name:"شبح Bedrock", desc:"شبح يحرس", cmd:"/summon vex ~ ~2 ~", ver:"bedrock"},
+  {cat:"mobs", icon:"🐺", name:"جيش ذئاب Bedrock", desc:"ذئاب موالية", cmd:"/summon wolf ~ ~ ~", ver:"bedrock"},
+  {cat:"mobs", icon:"🐲", name:"زومبي Bedrock", desc:"زومبي", cmd:"/summon zombie ~ ~ ~", ver:"bedrock"},
+  {cat:"world", icon:"☀️", name:"نهار Bedrock", desc:"نهار دائم", cmd:"/gamerule doDaylightCycle false\n/time set day", ver:"bedrock"},
+  {cat:"world", icon:"🌙", name:"ليل Bedrock", desc:"ليل دائم", cmd:"/gamerule doDaylightCycle false\n/time set midnight", ver:"bedrock"},
+  {cat:"world", icon:"🌧️", name:"مطر Bedrock", desc:"مطر دائم", cmd:"/weather rain 1000000", ver:"bedrock"},
+  {cat:"tools", icon:"⚔️", name:"سيف Bedrock", desc:"سيف قوي", cmd:"/give @p diamond_sword 1 0", ver:"bedrock"},
+  {cat:"tools", icon:"🛡️", name:"درع Bedrock", desc:"درع ألماس", cmd:"/give @p diamond_chestplate 1 0", ver:"bedrock"},
+  {cat:"tools", icon:"🏹", name:"قوس Bedrock", desc:"قوس قوي", cmd:"/give @p bow 1 0", ver:"bedrock"}
 ]);
 
 // ===== الواجهة والمنطق =====
@@ -121,13 +141,18 @@ function mcBuild(){
   mcHome();
 }
 
-var mcState={cat:"all",search:""};
+var mcState={cat:"all",search:"",ver:"all"};
 
 window.mcHome=function(){
   var app=document.getElementById("mcc-app");if(!app)return;
   var h='<h2 style="margin-bottom:6px">🎮 مكتبة أوامر ماينكرافت</h2>';
   h+='<p style="color:#9ca3af;font-size:.85rem;margin-bottom:12px">'+window._MC_COMMANDS.length+' أمر إبداعي نادر — انسخ واضغط.</p>';
   h+='<input type="text" id="mcc-search" placeholder="🔍 ابحث (سيف، طيران، جزيئات...)" style="margin-bottom:10px" oninput="mcFilter()" value="'+mcState.search+'">';
+  h+='<div class="tabs" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px">';
+  h+='<button class="tab '+(mcState.ver==="all"?"active":"")+'" onclick="mcVer(\'all\')">📱 كل الإصدارات</button>';
+  h+='<button class="tab '+(mcState.ver==="java"?"active":"")+'" onclick="mcVer(\'java\')">☕ Java</button>';
+  h+='<button class="tab '+(mcState.ver==="bedrock"?"active":"")+'" onclick="mcVer(\'bedrock\')">📱 Bedrock</button>';
+  h+='</div>';
   h+='<div class="tabs" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px">';
   h+='<button class="tab '+(mcState.cat==="all"?"active":"")+'" onclick="mcCat(\'all\')">🌟 الكل</button>';
   for(var k in window._MC_CATS){
@@ -141,12 +166,14 @@ window.mcHome=function(){
 };
 
 window.mcCat=function(k){mcState.cat=k;mcHome();};
+window.mcVer=function(v){mcState.ver=v;mcHome();};
 window.mcFilter=function(){mcState.search=(document.getElementById("mcc-search").value||"").toLowerCase();mcRenderList();};
 
 window.mcRenderList=function(){
   var list=document.getElementById("mcc-list");if(!list)return;
   var arr=window._MC_COMMANDS.filter(function(c){
     if(mcState.cat!=="all"&&c.cat!==mcState.cat)return false;
+    if(mcState.ver!=="all"&&c.ver!==mcState.ver&&c.ver!=="all")return false;
     if(mcState.search&&!(c.name+" "+c.desc).toLowerCase().includes(mcState.search))return false;
     return true;
   });
@@ -176,3 +203,14 @@ window.mcCopy=function(enc){
 
 window.addEventListener("load",function(){setTimeout(mcBuild,1000);});
 })();
+
+// ===== قسم شرح Command Block (إضافي داخل نفس البطاقة) =====
+window._MC_CMDBLOCK_HELP = [
+  {icon:"📦", title:"1. احصل على Command Block", desc:"افتح اللعبة واكتب: /give @p command_block", img:"https://minecraft.wiki/images/Command_Block_JE1_BE1.png"},
+  {icon:"🔧", title:"2. ضعه على الأرض", desc:"اضغط عليه بزر الفأرة الأيمن (يمين) لفتح الإعدادات", img:"https://minecraft.wiki/images/Command_Block_Interface_JE1.png"},
+  {icon:"💻", title:"3. الصق الأمر", desc:"في خانة 'Command Input' الصق الأمر الذي نسخته من موقعنا", img:"https://minecraft.wiki/images/Command_Block_Interface_JE1.png"},
+  {icon:"⚡", title:"4. نوع الأمر", desc:"'Impulse' = مرة واحدة، 'Chain' = متسلسل، 'Repeat' = يتكرر تلقائياً", img:""},
+  {icon:"🔘", title:"5. زر التشغيل", desc:"ضع زراً بجانب الـ Command Block (مثل: /setblock ~ ~ ~ stone_button) ثم اضغطه لتشغيل الأمر", img:""},
+  {icon:"🤖", title:"6. الأتمتة", desc:"استخدم 'Redstone' لتشغيل الأمر تلقائياً كلما حصل شيء", img:"https://minecraft.wiki/images/Redstone_Dust_JE2_BE2.png"}
+];
+console.log("✅ Command Block help added");
