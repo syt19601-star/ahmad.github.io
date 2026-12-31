@@ -19,6 +19,7 @@ function injectBtn(){
 window.engGrammarHome=function(){
   var a=document.getElementById("eng-app");if(!a)return;
   var list=window._ENG_GRAMMAR||[];
+  if(!list.length){ console.log('❌ _ENG_GRAMMAR مو محمّل!'); }
   var h='<button class="btn" style="background:#374151;padding:6px 12px;font-size:.8rem;margin-bottom:12px" onclick="engHome()">← رجوع</button>';
   h+='<h2 style="margin-bottom:6px">📚 دروس القواعد</h2>';
   h+='<p style="color:#9ca3af;font-size:.85rem;margin-bottom:14px">تعلّم كيف تركب الجُمل صح — 6 قواعد أساسية.</p>';
@@ -32,6 +33,7 @@ window.engGrammarHome=function(){
 
 window.engGrammarLesson=function(id){
   var list=window._ENG_GRAMMAR||[];
+  if(!list.length){ console.log('❌ _ENG_GRAMMAR مو محمّل!'); }
   var g=list.find(function(x){return x.id===id;});
   if(!g)return;
   var a=document.getElementById("eng-app");if(!a)return;
@@ -57,6 +59,7 @@ window.engGrammarLesson=function(id){
 
 window.engGrammarAns=function(qi,oi,btn,id){
   var list=window._ENG_GRAMMAR||[];
+  if(!list.length){ console.log('❌ _ENG_GRAMMAR مو محمّل!'); }
   var g=list.find(function(x){return x.id===id;});
   if(!g)return;
   var q=g.quiz[qi],exp=document.getElementById("gg-"+qi+"-exp");
