@@ -4,7 +4,7 @@ const BASE="https://ahmad1058483-ahmad-vocal.hf.space";
 
 async function callHF(endpoint, file, isVideo) {
   const BASE_URL = "https://ahmad1058483-ahmad-vocal.hf.space";
-  const TIMEOUT_MS = isVideo ? 120000 : 90000; // 5 دقائق للفيديو، 3 للأغنية
+  const TIMEOUT_MS = isVideo ? 240000 : 180000; // 5 دقائق للفيديو، 3 للأغنية
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
