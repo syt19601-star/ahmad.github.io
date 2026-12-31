@@ -1,18 +1,26 @@
 (function(){
   var root = window.MC = window.MC || {};
   root.RECIPES = [
-    {t:"🔨 Crafting Table", r:"4 Wood Planks (2×2)"},
-    {t:"🔥 Furnace", r:"8 Cobblestone (3×3)"},
-    {t:"🛏️ Bed", r:"3 Wool + 3 Planks"},
-    {t:"⚔️ Iron Sword", r:"2 Iron Ingot + 1 Stick"},
-    {t:"⛏️ Iron Pickaxe", r:"3 Iron Ingot + 2 Sticks"},
-    {t:"🛡️ Iron Armor", r:"24 Iron Ingot"},
-    {t:"🏹 Bow", r:"3 Sticks + 3 String"},
-    {t:"🧨 TNT", r:"5 Gunpowder + 4 Sand"},
-    {t:"📦 Chest", r:"8 Wood Planks (3×3)"},
-    {t:"⚔️ Diamond Sword", r:"2 Diamond + 1 Stick"},
-    {t:"🛡️ Diamond Armor", r:"24 Diamond"},
-    {t:"🎯 Enchanting Table", r:"4 Obsidian + 2 Diamond + 1 Book"}
+    {t:"🔨 Crafting Table", r:"4 Wood Planks (2×2)", icon:"🔨", cat:"أساسي"},
+    {t:"🔥 Furnace", r:"8 Cobblestone (3×3)", icon:"🔥", cat:"أساسي"},
+    {t:"🛏️ Bed", r:"3 Wool + 3 Planks", icon:"🛏️", cat:"أساسي"},
+    {t:"📦 Chest", r:"8 Wood Planks (3×3)", icon:"📦", cat:"أساسي"},
+    {t:"🪣 Bucket", r:"3 Iron Ingot", icon:"🪣", cat:"أدوات"},
+    {t:"🧭 Compass", r:"4 Iron Ingot + 1 Redstone", icon:"🧭", cat:"أدوات"},
+    {t:"🕰️ Clock", r:"4 Gold Ingot + 1 Redstone", icon:"🕰️", cat:"أدوات"},
+    {t:"⚔️ Iron Sword", r:"2 Iron Ingot + 1 Stick", icon:"⚔️", cat:"أسلحة"},
+    {t:"⛏️ Iron Pickaxe", r:"3 Iron Ingot + 2 Sticks", icon:"⛏️", cat:"أدوات"},
+    {t:"🛡️ Iron Armor (كامل)", r:"24 Iron Ingot", icon:"🛡️", cat:"دروع"},
+    {t:"🏹 Bow", r:"3 Sticks + 3 String", icon:"🏹", cat:"أسلحة"},
+    {t:"🏹 Crossbow", r:"3 Sticks + 2 String + 1 Iron + 1 Tripwire Hook", icon:"🏹", cat:"أسلحة"},
+    {t:"🧨 TNT", r:"5 Gunpowder + 4 Sand", icon:"🧨", cat:"متفجرات"},
+    {t:"🪄 Stick (عصا)", r:"2 Wood Planks (2×1)", icon:"🪄", cat:"أساسي"},
+    {t:"🗡️ Diamond Sword", r:"2 Diamond + 1 Stick", icon:"🗡️", cat:"أسلحة"},
+    {t:"🛡️ Diamond Armor (كامل)", r:"24 Diamond", icon:"🛡️", cat:"دروع"},
+    {t:"🎯 Enchanting Table", r:"4 Obsidian + 2 Diamond + 1 Book", icon:"🎯", cat:"متقدم"},
+    {t:"🧪 Brewing Stand", r:"1 Blaze Rod + 3 Cobblestone", icon:"🧪", cat:"متقدم"},
+    {t:"💎 Diamond Block", r:"9 Diamond (3×3)", icon:"💎", cat:"متقدم"},
+    {t:"🧱 Stone Bricks", r:"4 Stone (2×2)", icon:"🧱", cat:"أساسي"}
   ];
   root.MOBS = [
     {n:"Zombie", hp:20, dmg:3, drop:"Rotten Flesh, Iron Ingot"},
@@ -51,7 +59,7 @@
     var h = '<button class="btn" style="background:#374151;padding:6px 12px;font-size:.8rem;margin-bottom:12px" onclick="MC.home()">← رجوع</button>';
     h += '<h2 style="margin-bottom:12px">📖 وصفات Crafting</h2><div style="display:flex;flex-direction:column;gap:8px">';
     root.RECIPES.forEach(function(r){
-      h += '<div style="background:#070a12;border:1px solid #1f2937;border-radius:12px;padding:12px"><h3 style="color:#60a5fa;font-size:.92rem;margin-bottom:4px">'+r.t+'</h3><p style="color:#9ca3af;font-size:.82rem">'+r.r+'</p></div>';
+      h += '<div style="background:#070a12;border:1px solid #1f2937;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="color:#60a5fa;font-size:.92rem;margin:0">'+r.icon+' '+r.t+'</h3><span style="background:#1f2937;color:#9ca3af;padding:2px 6px;border-radius:6px;font-size:.68rem">'+(r.cat||'')+'</span></div><p style="color:#9ca3af;font-size:.82rem">'+r.r+'</p></div>';
     });
     h += '</div>'; app.innerHTML = h;
   };
