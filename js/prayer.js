@@ -111,7 +111,7 @@ window.prayerAyah=async function(){
   var app=document.getElementById("pr-app");if(!app)return;
   app.innerHTML='<div style="text-align:center;padding:40px 0;color:#9ca3af">⏳ جاري جلب الآية...</div>';
   try{
-    var r=await fetch("https://api.alquran.cloud/v1/ayah/random/editions/quran-uthmani,ar.alafasy");
+    var r=await fetch("https://api.alquran.cloud/v1/ayah/random/editions/quran-simple");
     var j=await r.json();
     var ayah=j.data[0].text;
     var num=j.data[0].numberInSurah;

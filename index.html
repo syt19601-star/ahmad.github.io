@@ -321,7 +321,24 @@ window.addEventListener('load', function(){ setTimeout(bootXO, 300); setTimeout(
 <script src="js/english_voice.js?v=3"></script>
 <section id="sec-prayer" class="sec-view"></section>
 <section id="sec-minecraft" class="sec-view"></section>
-<script src="js/prayer.js?v=1"></script>
-<script src="js/minecraft.js?v=1"></script>
+<section id="sec-mc-commands" class="sec-view"></section>
+<script src="js/prayer.js?v=3"></script>
+<script src="js/minecraft.js?v=3"></script>
+<script src="js/mc_commands.js?v=3"></script>
+<!-- global_init_marker -->
+
+<script>
+window.addEventListener('load',function(){
+  setInterval(function(){
+    // إعادة بناء الأقسام إذا كانت فاضية
+    ['sec-prayer','sec-minecraft','sec-mc-commands'].forEach(function(id){
+      var s=document.getElementById(id);
+      if(s && s.dataset.built === "1" && s.innerHTML.trim() === '') {
+        s.dataset.built = "";
+      }
+    });
+  }, 2000);
+});
+</script>
 </body>
 </html>
