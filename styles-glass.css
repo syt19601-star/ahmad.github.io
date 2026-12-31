@@ -1,0 +1,148 @@
+/* ===== Glassmorphism - تأثير الزجاج ===== */
+
+/* خلفية جديدة أجمل (متدرجة) */
+body {
+  background: radial-gradient(ellipse at top, #1e3a8a 0%, #070a12 45%, #1a0f2e 100%) !important;
+  background-attachment: fixed !important;
+  min-height: 100vh;
+}
+
+/* الهيدر زجاج */
+header {
+  background: rgba(17, 24, 39, 0.45) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* كل البطاقات والأدوات زجاج */
+.menu-card, .tool-box, .stat-card, .result-area, .msg-item {
+  background: rgba(17, 24, 39, 0.42) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition: 0.25s;
+}
+
+.menu-card:hover {
+  border-color: rgba(96, 165, 250, 0.55) !important;
+  box-shadow: 0 10px 40px rgba(96, 165, 250, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  transform: translateY(-3px);
+}
+
+/* الحقول زجاج داخلي */
+input, textarea, select {
+  background: rgba(7, 10, 18, 0.55) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: rgba(96, 165, 250, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* أزرار الهيدر */
+.home-btn {
+  background: rgba(17, 24, 39, 0.55) !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  transition: 0.2s;
+}
+
+.home-btn:hover {
+  background: rgba(30, 41, 59, 0.65) !important;
+  border-color: rgba(96, 165, 250, 0.4) !important;
+}
+
+/* التبويبات */
+.tab {
+  background: rgba(17, 24, 39, 0.5) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.tab.active {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.45);
+}
+
+/* الأزرار الملونة لمسة زجاج */
+.btn {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* الفوتر زجاج */
+footer {
+  background: rgba(17, 24, 39, 0.4) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+/* العنوان الرئيسي لمعان زجاج */
+.hero-title {
+  filter: drop-shadow(0 2px 12px rgba(139, 92, 246, 0.4));
+}
+
+/* شريط الإعلان السفلي زجاج */
+#site-ad-bar {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(30, 27, 75, 0.85) !important;
+}
+
+/* قوائم الجوال زجاج */
+#nick-edit-modal > div,
+#site-ad-modal > div,
+#adm-modal > div,
+#ad-popup-modal > div,
+#pwa-help > div {
+  background: rgba(17, 24, 39, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ===== وضع النهاري ===== */
+body.light-mode {
+  background: linear-gradient(135deg, #e0e7ff 0%, #f3f4f6 50%, #ede9fe 100%) !important;
+  background-attachment: fixed !important;
+}
+
+body.light-mode header,
+body.light-mode .menu-card,
+body.light-mode .tool-box,
+body.light-mode .stat-card,
+body.light-mode .result-area,
+body.light-mode .msg-item,
+body.light-mode footer {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+body.light-mode input,
+body.light-mode textarea,
+body.light-mode select {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light-mode .home-btn,
+body.light-mode .tab {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light-mode .tab.active {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6) !important;
+  color: #fff !important;
+}
