@@ -160,6 +160,7 @@ window.mcHome=function(){
     h+='<button class="tab '+(mcState.cat===k?"active":"")+'" onclick="mcCat(\''+k+'\')">'+c.icon+' '+c.title+'</button>';
   }
   h+='</div>';
+  h+='<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-purple" style="flex:1;font-size:.82rem" onclick="mcCmdBlockHelp()">📖 شرح Command Block</button><button class="btn btn-orange" style="flex:1;font-size:.82rem" onclick="mcProCommands()">⭐ أوامر احترافية</button></div>';
   h+='<div id="mcc-list"></div>';
   app.innerHTML=h;
   mcRenderList();
@@ -214,3 +215,33 @@ window._MC_CMDBLOCK_HELP = [
   {icon:"🤖", title:"6. الأتمتة", desc:"استخدم 'Redstone' لتشغيل الأمر تلقائياً كلما حصل شيء", img:"https://minecraft.wiki/images/Redstone_Dust_JE2_BE2.png"}
 ];
 console.log("✅ Command Block help added");
+
+// ===== أوامر احترافية طويلة (NBT) =====
+window._MC_PRO_COMMANDS = [
+  {cat:"tools", icon:"⚔️", name:"سيف الشبح (يقتل بضربة)", desc:"سيف مع Sharpness 255 + Fire Aspect 2 + Knockback 2", cmd:"/give @p netherite_sword{Enchantments:[{id:sharpness,lvl:255},{id:fire_aspect,lvl:2},{id:knockback,lvl:2}],display:{Name:'{\"text\":\"⚔️ سيف الشبح\",\"color\":\"dark_red\",\"bold\":true}'}}", ver:"java"},
+  {cat:"tools", icon:"🛡️", name:"درع الأسطورة", desc:"درع نذريت مع Protection 255 + Unbreaking 255", cmd:"/give @p netherite_chestplate{Enchantments:[{id:protection,lvl:255},{id:unbreaking,lvl:255}],display:{Name:'{\"text\":\"🛡️ درع الأسطورة\",\"color\":\"gold\"}'}}", ver:"java"},
+  {cat:"tools", icon:"⛏️", name:"فأس التنين", desc:"فأس نذريت مع Efficiency 255 + Fortune 3", cmd:"/give @p netherite_pickaxe{Enchantments:[{id:efficiency,lvl:255},{id:fortune,lvl:3}],display:{Name:'{\"text\":\"⛏️ فأس التنين\",\"color\":\"dark_purple\"}'}}", ver:"java"},
+  {cat:"tools", icon:"🏹", name:"قوس النهاية", desc:"قوس مع Power 255 + Infinity", cmd:"/give @p bow{Enchantments:[{id:power,lvl:255},{id:infinity,lvl:1}],display:{Name:'{\"text\":\"🏹 قوس النهاية\",\"color\":\"aqua\"}'}}", ver:"java"},
+  {cat:"tools", icon:"🧪", name:"جرعة الخلود", desc:"جرعة مقاومة + شفاء + قوة", cmd:"/give @p splash_potion{Potion:\"minecraft:strong_healing\",CustomPotionEffects:[{Id:1,Amplifier:2,Duration:6000},{Id:5,Amplifier:2,Duration:6000}]}", ver:"java"},
+  {cat:"mobs", icon:"🐉", name:"تنين النهاية الأسود", desc:"تنين إندر ضخم مع صحة خارقة", cmd:"/summon ender_dragon ~ ~5 ~ {Size:5,Attributes:[{Name:generic.max_health,Base:500}],PersistenceRequired:1b}", ver:"java"},
+  {cat:"mobs", icon:"👹", name:"الويذر الأسود", desc:"ويذر مع صحة 600", cmd:"/summon wither ~ ~5 ~ {Attributes:[{Name:generic.max_health,Base:600}],PersistenceRequired:1b}", ver:"java"},
+  {cat:"mobs", icon:"🦁", name:"أسد أسطوري (Bedrock)", desc:"أسد مع صحة 100", cmd:"/summon wolf ~ ~ ~ {Attributes:[{Name:generic.max_health,Base:100}],Health:100s}", ver:"bedrock"},
+  {cat:"beauty", icon:"🌟", name:"مطر النجوم", desc:"جزيئات نجوم تنزل من السماء", cmd:"/execute at @p run particle minecraft:end_rod ~ ~10 ~ 5 10 5 0.05 500", ver:"java"},
+  {cat:"beauty", icon:"🌈", name:"قوس قزح كامل", desc:"جزيئات ملونة على شكل قوس", cmd:"/execute at @p run particle minecraft:redstone ~ ~1 ~ 3 2 3 0 500", ver:"java"},
+  {cat:"build", icon:"🏰", name:"قلعة سريعة", desc:"قلعة 20×20 مع جدران", cmd:"/fill ~-10 ~ ~-10 ~10 ~10 ~10 stone\n/fill ~-8 ~1 ~-8 ~8 ~9 ~8 air", ver:"all"},
+  {cat:"build", icon:"🌉", name:"جسر معلق طويل", desc:"جسر معلق 50 بلوك", cmd:"/fill ~ ~15 ~ ~ ~15 ~50 glass", ver:"all"}
+];
+console.log("✅ Pro commands added:", window._MC_PRO_COMMANDS.length);
+
+// ندمج الأوامر الاحترافية مع القائمة الرئيسية
+window.addEventListener("load", function(){
+  setTimeout(function(){
+    if(window._MC_COMMANDS && window._MC_PRO_COMMANDS){
+      // ندمجهم مع القائمة الرئيسية (بدون تكرار)
+      var existing = window._MC_COMMANDS.map(function(c){return c.name;});
+      window._MC_PRO_COMMANDS.forEach(function(c){
+        if(existing.indexOf(c.name) === -1) window._MC_COMMANDS.push(c);
+      });
+    }
+  }, 1000);
+});
