@@ -68,15 +68,49 @@ async function trackVisit(){
   if(sessionStorage.getItem("ahmad_visited"))return;
   sessionStorage.setItem("ahmad_visited","1");
   try{
-    const {doc,runTransaction}=await FS();
+    const {doc,runTransaction,collection,addDoc,serverTimestamp}=await FS();
     const ref=doc(window.db,"stats","visits");
     await runTransaction(window.db,async(tx)=>{
       const snap=await tx.get(ref);
       const c=snap.exists()?(snap.data().count||0):0;
       tx.set(ref,{count:c+1},{merge:true});
     });
+    // تسجيل اسم/إيميل الزائر
+    if(window.currentUser){
+      const name = localStorage.getItem("ahmad_nick_"+window.currentUser.uid) || window.currentUser.displayName || "عضو";
+      await addDoc(collection(window.db,"site_visitors"),{
+        uid: window.currentUser.uid,
+        name: name,
+        email: window.currentUser.email || "",
+        time: serverTimestamp()
+      });
+    }
     showVisits();
   }catch(e){}
+}
+
+async function loadVisitors(){
+  const box=document.getElementById("visitors-list");
+  if(!box)return;
+  try{
+    const {collection,getDocs,query,orderBy,limit}=await FS();
+    let s;
+    try { s = await getDocs(query(collection(window.db,"site_visitors"), orderBy("time","desc"), limit(50))); }
+    catch(e) { s = await getDocs(collection(window.db,"site_visitors")); }
+    if(s.empty){ box.innerHTML="<p style='color:#9ca3af;text-align:center;'>لا يوجد زوار مسجلين بعد.</p>"; return; }
+    let arr=[]; s.forEach(d=>arr.push(d.data()));
+    arr.sort((a,b)=>(b.time?.seconds||0)-(a.time?.seconds||0));
+    box.innerHTML=arr.slice(0,50).map(v=>{
+      const t = v.time?.seconds ? new Date(v.time.seconds*1000).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+      return `<div style="background:#070a12;border:1px solid #1f2937;border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="flex:1;">
+          <strong style="color:#60a5fa;font-size:0.88rem;">👤 ${v.name||"عضو"}</strong>
+          <p style="color:#9ca3af;font-size:0.72rem;direction:ltr;">${v.email||""}</p>
+        </div>
+        <span style="color:#34d399;font-size:0.72rem;white-space:nowrap;">${t}</span>
+      </div>`;
+    }).join("");
+  }catch(e){ box.innerHTML="<p style='color:#ef4444;font-size:0.8rem;'>خطأ: "+e.message+"</p>"; }
 }
 
 async function showVisits(){
@@ -120,6 +154,20 @@ function addSettingsUI(){
     <textarea id="s-pbody" rows="3" style="margin-bottom:10px;">${s.popupBody}</textarea>
     <button class="btn btn-green" style="width:100%;" onclick="saveAdSettings()">💾 حفظ الإعدادات</button>`;
   wrap.insertBefore(box,wrap.firstChild);
+
+  // قسم الزوار
+  if(!document.getElementById("adm-visitors")){
+    const vb=document.createElement("div");
+    vb.id="adm-visitors";
+    vb.style.cssText="background:#070a12;border:1px solid #10b981;border-radius:14px;padding:14px;margin-bottom:14px;";
+    vb.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h4 style="color:#34d399;margin:0;">👥 آخر 50 زائر مسجل</h4>
+      <button class="btn" style="padding:4px 10px;font-size:0.75rem;" onclick="loadVisitors()">تحديث 🔄</button>
+    </div>
+    <div id="visitors-list"><p style="color:#9ca3af;text-align:center;font-size:0.82rem;">جاري التحميل...</p></div>`;
+    wrap.insertBefore(vb,wrap.firstChild);
+    loadVisitors();
+  }
 }
 
 const origOpen=window.openAdminPanel;
