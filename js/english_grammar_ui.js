@@ -3,6 +3,7 @@
 function injectBtn(){
   var app=document.getElementById("eng-app");
   if(!app) return;
+  if(document.querySelectorAll('#eng-grammar-btn').length>1){document.querySelectorAll('#eng-grammar-btn').forEach(function(e,i){if(i>0)e.remove();});return;}
   if(document.getElementById("eng-grammar-btn")) return;
   // نتأكد إنو احنا في الصفحة الرئيسية للإنجليزي (فيها كلمة "اختر مستواك")
   if(app.innerText.indexOf("اختر مستواك") === -1) return;
